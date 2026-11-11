@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import {
   Shield,
   ArrowRight,
@@ -14,19 +15,22 @@ import {
 } from 'lucide-react';
 
 export const ServicesSection = ({ onSelectService }) => {
+  const { config } = useCompanyConfig();
   const [activeTab, setActiveTab] = useState('all');
   const [activeModalService, setActiveModalService] = useState(null);
 
+  const activeServices = config?.services || COMPANY_CONFIG.services;
+
   const tabs = [
-    { id: 'all', label: 'All Services', icon: <Sparkles className="w-4 h-4" />, count: COMPANY_CONFIG.services.length },
-    { id: 'security', label: 'Security Services', icon: <Shield className="w-4 h-4" />, count: 6 },
-    { id: 'facility', label: 'Facility Management', icon: <Building className="w-4 h-4" />, count: 6 },
-    { id: 'payroll', label: 'Payroll & Workforce', icon: <Users className="w-4 h-4" />, count: 6 }
+    { id: 'all', label: 'All Services', icon: <Sparkles className="w-4 h-4" />, count: activeServices.length },
+    { id: 'security', label: 'Security Services', icon: <Shield className="w-4 h-4" />, count: activeServices.filter(s => s.category === 'security').length },
+    { id: 'facility', label: 'Facility Management', icon: <Building className="w-4 h-4" />, count: activeServices.filter(s => s.category === 'facility').length },
+    { id: 'payroll', label: 'Payroll & Workforce', icon: <Users className="w-4 h-4" />, count: activeServices.filter(s => s.category === 'payroll').length }
   ];
 
   const filteredServices = activeTab === 'all'
-    ? COMPANY_CONFIG.services
-    : COMPANY_CONFIG.services.filter(s => s.category === activeTab);
+    ? activeServices
+    : activeServices.filter(s => s.category === activeTab);
 
   const openServiceModal = (service) => {
     setActiveModalService(service);

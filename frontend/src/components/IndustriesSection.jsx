@@ -1,8 +1,11 @@
 import React from 'react';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { Building, Shield } from 'lucide-react';
 
 export const IndustriesSection = ({ onRequestQuote }) => {
+  const { config } = useCompanyConfig();
+  const activeIndustries = config?.industries || COMPANY_CONFIG.industries;
   return (
     <section id="industries" className="py-24 relative overflow-hidden scroll-mt-20">
       <div className="absolute top-1/2 right-0 w-96 h-96 bg-brand-cyan/10 blur-[150px] rounded-full pointer-events-none" />
@@ -27,7 +30,7 @@ export const IndustriesSection = ({ onRequestQuote }) => {
 
         {/* 8 Industries Card Grid - High Clarity Visible Images */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {COMPANY_CONFIG.industries.map((ind) => (
+          {activeIndustries.map((ind) => (
             <div
               key={ind.id}
               onClick={onRequestQuote}

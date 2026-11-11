@@ -1,9 +1,12 @@
 import React from 'react';
 import { PageHeader } from '../components/PageHeader';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { Shield, Eye, Target, Compass, Award, ShieldCheck, CheckCircle2, ArrowRight, Building2, Flame, Users } from 'lucide-react';
 
 export const AboutPage = ({ onRequestQuote }) => {
+  const { config } = useCompanyConfig();
+  const current = { ...COMPANY_CONFIG, ...config };
   return (
     <div className="min-h-screen bg-brand-bg text-white">
       {/* Page Header */}
@@ -34,7 +37,7 @@ export const AboutPage = ({ onRequestQuote }) => {
               </h2>
 
               <p className="text-base text-brand-textMuted leading-relaxed">
-                {COMPANY_CONFIG.aboutDescription}
+                {current.aboutDescription}
               </p>
 
               <div className="p-5 rounded-2xl bg-brand-card/70 border border-brand-border/60 border-l-4 border-l-brand-cyan space-y-2">
@@ -47,7 +50,7 @@ export const AboutPage = ({ onRequestQuote }) => {
               </div>
 
               <p className="text-sm text-brand-textMuted leading-relaxed">
-                {COMPANY_CONFIG.aboutExtended}
+                {current.aboutExtended}
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-4">
@@ -76,7 +79,7 @@ export const AboutPage = ({ onRequestQuote }) => {
                     Official Motto
                   </p>
                   <p className="text-sm font-bold text-white italic">
-                    "{COMPANY_CONFIG.motto}"
+                    "{current.motto}"
                   </p>
                 </div>
               </div>
@@ -110,7 +113,7 @@ export const AboutPage = ({ onRequestQuote }) => {
                 </div>
                 <h3 className="text-2xl font-black text-white mb-4 tracking-tight">Our Vision</h3>
                 <p className="text-sm sm:text-base text-brand-textMuted leading-relaxed">
-                  "{COMPANY_CONFIG.vision}"
+                  "{current.vision}"
                 </p>
               </div>
 
@@ -130,7 +133,7 @@ export const AboutPage = ({ onRequestQuote }) => {
               <h3 className="text-2xl font-black text-white mb-6 tracking-tight">Our Mission</h3>
 
               <div className="space-y-4">
-                {COMPANY_CONFIG.missionPoints.map((pt, idx) => (
+                {(current.missionPoints || []).map((pt, idx) => (
                   <div
                     key={idx}
                     className="p-4 rounded-xl bg-brand-bgSecondary/60 border border-brand-border/40 flex items-start gap-3.5 hover:border-brand-cyan/30 transition-colors"

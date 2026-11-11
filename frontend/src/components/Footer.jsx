@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
 import { COMPANY_CONFIG } from '../config/company';
-import { ArrowUp, Phone, Mail, MapPin, Linkedin, Twitter, Facebook, Instagram, X } from 'lucide-react';
+import { ArrowUp, Phone, Mail, MapPin, Linkedin, Twitter, Facebook, Instagram, X, Lock } from 'lucide-react';
 
 export const Footer = () => {
   const [legalModal, setLegalModal] = useState(null);
@@ -174,6 +174,13 @@ export const Footer = () => {
               >
                 Terms and Conditions
               </button>
+              <Link
+                to="/admin"
+                className="hover:text-brand-cyan transition-colors flex items-center gap-1.5 opacity-70 hover:opacity-100"
+              >
+                <Lock className="w-3 h-3 text-brand-cyan" />
+                <span>Admin Portal</span>
+              </Link>
             </div>
 
             <button

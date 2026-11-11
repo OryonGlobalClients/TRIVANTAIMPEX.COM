@@ -1,4 +1,4 @@
-export const COMPANY_CONFIG = {
+export const DEFAULT_COMPANY_CONFIG = {
   name: "Trivanta Impex Facility and Management Pvt. Ltd.",
   shortName: "Trivanta Impex",
   legalName: "Trivanta Impex Facility and Management Private Limited",
@@ -703,3 +703,18 @@ export const COMPANY_CONFIG = {
     { label: "Contact", href: "/contact" }
   ]
 };
+
+// Initialize active COMPANY_CONFIG with defaults, then hydrate with any stored overrides
+export const COMPANY_CONFIG = JSON.parse(JSON.stringify(DEFAULT_COMPANY_CONFIG));
+
+if (typeof window !== 'undefined' && window.localStorage) {
+  try {
+    const saved = window.localStorage.getItem('TRIVANTA_CUSTOM_CONFIG');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      Object.assign(COMPANY_CONFIG, parsed);
+    }
+  } catch (err) {
+    console.error('Error hydrating company config:', err);
+  }
+}

@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, FileText, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const CareersSection = () => {
+  const { addApplication } = useCompanyConfig();
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
@@ -72,7 +74,15 @@ export const CareersSection = () => {
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      addApplication({
+        fullName: formData.fullName,
+        phone: formData.phone,
+        email: formData.email,
+        preferredPosition: formData.preferredPosition,
+        location: formData.location,
+        resumeFileName: resumeFile?.name || 'Resume_uploaded.pdf'
+      });
 
       setSubmitSuccess(true);
       confetti({

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 
 /* ─── Keyframe animations ────────────────────────────────────────────────── */
 const HERO_STYLES = `
@@ -43,6 +44,7 @@ const HERO_STYLES = `
 `;
 
 export const Hero = ({ onRequestQuote }) => {
+  const { config } = useCompanyConfig();
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -177,7 +179,7 @@ export const Hero = ({ onRequestQuote }) => {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-cyan" />
           </span>
           <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase text-brand-cyan">
-            {COMPANY_CONFIG.eyebrow}
+            {config?.eyebrow || COMPANY_CONFIG.eyebrow}
           </span>
         </div>
 
@@ -191,31 +193,34 @@ export const Hero = ({ onRequestQuote }) => {
         >
           {/* Line 1 */}
           <span className="block sm:whitespace-nowrap">
-            SECURITY THAT{' '}
-            <span className="text-transparent bg-clip-text" style={{
-              backgroundImage: 'linear-gradient(90deg,#0788FF,#38b6ff,#00D4FF)',
-            }}>
-              BUILDS TRUST.
-            </span>
+            {config?.headlineFirst ? (
+              <span className="text-transparent bg-clip-text" style={{
+                backgroundImage: 'linear-gradient(90deg,#0788FF,#38b6ff,#00D4FF)',
+              }}>
+                {config.headlineFirst}
+              </span>
+            ) : (
+              <>
+                SECURITY THAT{' '}
+                <span className="text-transparent bg-clip-text" style={{
+                  backgroundImage: 'linear-gradient(90deg,#0788FF,#38b6ff,#00D4FF)',
+                }}>
+                  BUILDS TRUST.
+                </span>
+              </>
+            )}
           </span>
 
           {/* Line 2 */}
-          <span className="block">PROTECTION THAT</span>
-
-          {/* Line 3 + underline accent */}
-          <span className="relative inline-block">
-            NEVER COMPROMISES.
-            <span className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 sm:-bottom-2 w-3/4 h-[3px] rounded-full"
-              style={{ background: 'linear-gradient(90deg,#0788FF,#00D4FF)' }} />
-          </span>
+          <span className="block">{config?.headlineSecond || 'PROTECTION THAT NEVER COMPROMISES.'}</span>
         </h1>
 
         {/* Description & Trinity Callout */}
         <p className={`text-sm sm:text-base lg:text-lg text-white/70 leading-relaxed max-w-xs sm:max-w-md lg:max-w-2xl mx-auto mb-3 ${!reducedMotion ? 'hero-fade-3' : ''}`}>
-          Integrated Security, Facility &amp; Workforce Solutions built on 15+ years of management expertise, operational discipline, and customer trust.
+          {config?.corporateCommitment || 'Integrated Security, Facility & Workforce Solutions built on 15+ years of management expertise, operational discipline, and customer trust.'}
         </p>
         <p className={`text-xs sm:text-sm font-bold tracking-widest uppercase text-transparent bg-clip-text bg-gradient-to-r from-brand-electric via-brand-cyan to-white mb-8 sm:mb-10 ${!reducedMotion ? 'hero-fade-3' : ''}`}>
-          {COMPANY_CONFIG.trinity}
+          {config?.trinity || COMPANY_CONFIG.trinity}
         </p>
 
         {/* CTAs */}

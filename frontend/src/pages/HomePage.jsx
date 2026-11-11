@@ -7,9 +7,13 @@ import { SecurityFirstSection } from '../components/SecurityFirstSection';
 import { WorkingProcess } from '../components/WorkingProcess';
 import { RequestQuoteSection } from '../components/RequestQuoteSection';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { Zap, UserCheck, LayoutDashboard, FileCheck, ArrowRight, MapPin, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export const HomePage = ({ onRequestQuote, onSelectService, selectedService }) => {
+  const { config } = useCompanyConfig();
+  const promises = config?.promises || COMPANY_CONFIG.promises;
+  const keyLocations = config?.presence?.keyLocations || COMPANY_CONFIG.presence.keyLocations;
   return (
     <div>
       {/* Cinematic Hero with Autoplay Background Video */}
@@ -40,7 +44,7 @@ export const HomePage = ({ onRequestQuote, onSelectService, selectedService }) =
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {COMPANY_CONFIG.promises.map((promise, idx) => {
+            {promises.map((promise, idx) => {
               const icons = [Zap, UserCheck, LayoutDashboard, FileCheck];
               const IconComp = icons[idx] || ShieldCheck;
 
@@ -105,7 +109,7 @@ export const HomePage = ({ onRequestQuote, onSelectService, selectedService }) =
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-            {COMPANY_CONFIG.presence.keyLocations.map((loc) => (
+            {keyLocations.map((loc) => (
               <div
                 key={loc.name}
                 className="p-4 rounded-xl bg-brand-card/50 border border-brand-border/40 hover:border-brand-cyan/40 transition-all duration-300 text-center group"

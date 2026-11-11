@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { X, Shield, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -8,6 +9,7 @@ export const QuoteModal = ({
   onClose,
   selectedService
 }) => {
+  const { addInquiry } = useCompanyConfig();
   const [formData, setFormData] = useState({
     fullName: '',
     companyName: '',
@@ -67,7 +69,17 @@ export const QuoteModal = ({
 
     setIsSubmitting(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      addInquiry({
+        fullName: formData.fullName,
+        companyName: formData.companyName,
+        phone: formData.phone,
+        email: formData.email,
+        serviceRequired: formData.serviceRequired,
+        siteLocation: formData.siteLocation,
+        estimatedRequirement: formData.estimatedRequirement,
+        message: formData.message
+      });
       setIsSuccess(true);
       confetti({
         particleCount: 70,
