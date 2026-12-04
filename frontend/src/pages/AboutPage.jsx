@@ -207,7 +207,7 @@ export const AboutPage = ({ onRequestQuote }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="p-6 rounded-2xl bg-brand-card/60 border border-brand-border/50 hover:border-brand-cyan/40 transition-all">
               <div className="h-44 rounded-xl overflow-hidden mb-5">
-                <img src="/images/security-classroom-briefing.jpg" alt="Security Classroom Training" className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                <img src="/images/security-checkpoint-screening.jpg" alt="Security Classroom Training" className="w-full h-full object-cover hover:scale-105 transition-transform" />
               </div>
               <h3 className="text-base font-bold text-white mb-2">Dedicated Training Center</h3>
               <p className="text-xs text-brand-textMuted leading-relaxed">
@@ -217,7 +217,7 @@ export const AboutPage = ({ onRequestQuote }) => {
 
             <div className="p-6 rounded-2xl bg-brand-card/60 border border-brand-border/50 hover:border-brand-cyan/40 transition-all">
               <div className="h-44 rounded-xl overflow-hidden mb-5">
-                <img src="/images/fire-safety-training-session.jpg" alt="Fire Safety Training Session" className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                <img src="/images/fire-safety-training.jpg" alt="Fire Safety Training Session" className="w-full h-full object-cover hover:scale-105 transition-transform" />
               </div>
               <h3 className="text-base font-bold text-white mb-2">Live Fire Safety &amp; Drills</h3>
               <p className="text-xs text-brand-textMuted leading-relaxed">
@@ -227,7 +227,7 @@ export const AboutPage = ({ onRequestQuote }) => {
 
             <div className="p-6 rounded-2xl bg-brand-card/60 border border-brand-border/50 hover:border-brand-cyan/40 transition-all">
               <div className="h-44 rounded-xl overflow-hidden mb-5">
-                <img src="/images/patrol-guard-monitoring.jpg" alt="Patrol Guard Monitoring" className="w-full h-full object-cover hover:scale-105 transition-transform" />
+                <img src="/images/trivanta-security-team-lineup.jpg" alt="Patrol Guard Monitoring" className="w-full h-full object-cover hover:scale-105 transition-transform" />
               </div>
               <h3 className="text-base font-bold text-white mb-2">Physical Fitness &amp; Self Defence</h3>
               <p className="text-xs text-brand-textMuted leading-relaxed">
