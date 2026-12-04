@@ -7,8 +7,8 @@ export const AdminLogin = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState('trivantaimpex');
-  const [password, setPassword] = useState('12345678');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,12 +27,6 @@ export const AdminLogin = () => {
       }
       setIsSubmitting(false);
     }, 400);
-  };
-
-  const handleFillDefaults = () => {
-    setUsername('trivantaimpex');
-    setPassword('12345678');
-    setError('');
   };
 
   return (
@@ -104,7 +98,7 @@ export const AdminLogin = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="trivantaimpex"
+                  placeholder="Enter Login ID"
                   required
                   autoComplete="username"
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white placeholder-white/30 text-sm focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan transition-colors"
@@ -139,18 +133,6 @@ export const AdminLogin = () => {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-            </div>
-
-            {/* Quick credentials hint pill */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={handleFillDefaults}
-                className="w-full py-2 px-3 rounded-xl bg-brand-cyan/10 hover:bg-brand-cyan/15 border border-brand-cyan/25 text-[11px] text-brand-cyan font-semibold flex items-center justify-between transition-colors text-left"
-              >
-                <span>Default credentials ready (ID: <code className="font-mono text-white">trivantaimpex</code>)</span>
-                <span className="text-[10px] text-brand-cyan/80 underline font-normal">Click to auto-fill</span>
-              </button>
             </div>
 
             {/* Submit Button */}

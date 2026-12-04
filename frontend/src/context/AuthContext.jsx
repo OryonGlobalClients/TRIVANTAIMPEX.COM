@@ -4,7 +4,7 @@ const AuthContext = createContext(null);
 
 const DEFAULT_CREDENTIALS = {
   username: 'trivantaimpex',
-  password: '12345678'
+  password: 'Trivanta@2026'
 };
 
 const AUTH_STORAGE_KEY = 'trivanta_admin_session';
@@ -88,7 +88,7 @@ export const AuthProvider = ({ children }) => {
 
   const resetPasswordToDefault = () => {
     localStorage.removeItem(PWD_STORAGE_KEY);
-    return { success: true, message: 'Password reset to factory default (12345678).' };
+    return { success: true, message: 'Password reset to configured default.' };
   };
 
   return (

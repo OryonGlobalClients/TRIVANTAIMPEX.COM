@@ -139,7 +139,7 @@ export const SettingsTab = () => {
                 value={currPass}
                 onChange={(e) => setCurrPass(e.target.value)}
                 required
-                placeholder="Current password (default 12345678)"
+                placeholder="Enter current password"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
               />
             </div>
@@ -181,7 +181,7 @@ export const SettingsTab = () => {
                 }}
                 className="text-[11px] text-brand-textMuted hover:text-brand-cyan underline"
               >
-                Reset to default password (12345678)
+                Reset to default password
               </button>
 
               <button
