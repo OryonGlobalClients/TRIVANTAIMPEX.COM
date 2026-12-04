@@ -26,8 +26,17 @@ const INITIAL_FORM_DATA = {
 
 const POSITIONS = [
   'Security Officer (Armed / Unarmed)',
+  'Security Personnel',
+  'Security Supervisor / Data Operator',
+  'Security Officer',
+  'Personal Security Officer',
+  'Trainer',
+  'Manager',
   'Site Security Supervisor',
   'Facility Operations Executive',
+  'House Keeper',
+  'House Keeping Supervisor',
+  'Facility Manager',
   'Control Room & CCTV Operator',
   'Fire & Safety Marshall',
   'Customer Reception & Screening Attendant'
