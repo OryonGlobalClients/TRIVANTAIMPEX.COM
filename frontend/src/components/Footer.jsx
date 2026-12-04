@@ -157,6 +157,29 @@ export const Footer = () => {
                     <p className="text-white/90">{COMPANY_CONFIG.contact.headquarters}</p>
                   </div>
                 </div>
+
+                {/* Embedded Office Google Map */}
+                <div className="pt-2">
+                  <div className="rounded-xl overflow-hidden border border-brand-border/60 bg-brand-card shadow-lg">
+                    <iframe
+                      title="Trivanta Impex Office Location"
+                      src="https://maps.google.com/maps?q=20.337532,85.881229&z=16&output=embed"
+                      className="w-full h-36 border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      allowFullScreen
+                    />
+                  </div>
+                  <a
+                    href="https://maps.app.goo.gl/n73gmXqe798c8EF29?g_st=aw"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-cyan hover:underline mt-2"
+                  >
+                    <MapPin className="w-3 h-3" />
+                    <span>Open Office Location in Google Maps</span>
+                  </a>
+                </div>
               </div>
             </div>
 
