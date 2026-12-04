@@ -47,6 +47,29 @@ const inputClass = (hasError) =>
     hasError ? 'border-red-500 focus:ring-red-500' : 'border-brand-border focus:border-brand-cyan'
   } text-white placeholder-brand-textMuted/50 text-sm focus:outline-none focus:ring-1 focus:ring-brand-cyan transition-colors`;
 
+const compressImageToDataUrl = (file, maxDimension = 280, quality = 0.7) =>
+  new Promise((resolve) => {
+    if (!file) return resolve('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDimension / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve('');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve('');
+      img.src = reader.result;
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+
 const FileUploadBox = ({ id, label, accept, hint, file, error, icon: Icon, required = true, onChange, onRemove }) => (
   <div>
     <label htmlFor={id} className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
@@ -206,11 +229,17 @@ export const CareersSection = () => {
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const [photoDataUrl, signatureDataUrl] = await Promise.all([
+        compressImageToDataUrl(files.photo),
+        compressImageToDataUrl(files.signature)
+      ]);
+      await new Promise((resolve) => setTimeout(resolve, 600));
       addApplication({
         ...formData,
         photoFileName: files.photo?.name || '',
-        signatureFileName: files.signature?.name || ''
+        signatureFileName: files.signature?.name || '',
+        photoDataUrl,
+        signatureDataUrl
       });
 
       setSubmitSuccess(true);

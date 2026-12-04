@@ -1,12 +1,65 @@
 import React, { useState } from 'react';
+import * as XLSX from 'xlsx';
 import { useCompanyConfig } from '../../context/ConfigContext';
-import { Briefcase, Search, Phone, Mail, MapPin, Trash2, Download, Calendar, FileText } from 'lucide-react';
+import { Briefcase, Search, Phone, Mail, MapPin, Trash2, Download, Eye, X, FileSpreadsheet } from 'lucide-react';
+
+const buildExcelRows = (list) =>
+  list.map((a) => ({
+    'Application ID': a.id || '',
+    'Submitted Date': a.createdAt ? new Date(a.createdAt).toLocaleString() : '',
+    'Full Name': a.fullName || '',
+    'Date of Birth': a.dob || '',
+    "Father's Name": a.fatherName || '',
+    "Mother's Name": a.motherName || '',
+    'Gender': a.gender || '',
+    'Marital Status': a.maritalStatus || '',
+    'Phone Number': String(a.phone || ''),
+    'Email Address': a.email || '',
+    'Residential Address': a.address || '',
+    'Preferred Position': a.preferredPosition || '',
+    'Interested Location': a.location || '',
+    'Aadhaar Number': String(a.aadhaarNumber || ''),
+    'PAN Number': a.panNumber || '',
+    'UAN Number': String(a.uanNumber || ''),
+    'Bank Account Holder Name': a.bankAccountHolderName || '',
+    'Bank Name': a.bankName || '',
+    'Account Number': String(a.accountNumber || ''),
+    'IFSC Code': a.ifscCode || '',
+    'Photo File': a.photoFileName || '',
+    'Signature File': a.signatureFileName || '',
+    'Status': a.status || 'Under Review',
+  }));
+
+const downloadApplicationsExcel = (list, filenamePrefix = 'trivanta_candidates') => {
+  if (!list || list.length === 0) {
+    alert('No applications to export');
+    return;
+  }
+
+  const rows = buildExcelRows(list);
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+
+  const headers = Object.keys(rows[0]);
+  worksheet['!cols'] = headers.map((header) => {
+    const maxLen = Math.max(
+      header.length,
+      ...rows.map((r) => String(r[header] || '').length)
+    );
+    return { wch: Math.min(Math.max(maxLen + 3, 14), 45) };
+  });
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, 'Applications');
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(workbook, `${filenamePrefix}_${dateStamp}.xlsx`);
+};
 
 export const ApplicationsTab = () => {
   const { applications, updateApplicationStatus, deleteApplication } = useCompanyConfig();
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedApp, setSelectedApp] = useState(null);
 
   const filtered = applications.filter((app) => {
     const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
@@ -15,59 +68,11 @@ export const ApplicationsTab = () => {
       (app.fullName || '').toLowerCase().includes(q) ||
       (app.preferredPosition || '').toLowerCase().includes(q) ||
       (app.phone || '').toLowerCase().includes(q) ||
-      (app.location || '').toLowerCase().includes(q);
+      (app.location || '').toLowerCase().includes(q) ||
+      (app.aadhaarNumber || '').toLowerCase().includes(q) ||
+      (app.panNumber || '').toLowerCase().includes(q);
     return matchesStatus && matchesSearch;
   });
-
-  const exportCSV = () => {
-    if (applications.length === 0) {
-      alert('No applications to export');
-      return;
-    }
-    const headers = [
-      'ID', 'Date', 'Full Name', 'DOB', 'Father Name', 'Mother Name',
-      'Gender', 'Marital Status', 'Phone', 'Email', 'Address',
-      'Preferred Position', 'Interested Location', 'Aadhaar', 'PAN', 'UAN',
-      'Bank Account Holder', 'Bank Name', 'Account Number', 'IFSC Code',
-      'Photo File', 'Signature File', 'Resume File', 'Status'
-    ];
-    const esc = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
-    const rows = applications.map(a => [
-      a.id,
-      a.createdAt ? new Date(a.createdAt).toLocaleString() : '',
-      esc(a.fullName),
-      esc(a.dob),
-      esc(a.fatherName),
-      esc(a.motherName),
-      esc(a.gender),
-      esc(a.maritalStatus),
-      esc(a.phone),
-      esc(a.email),
-      esc(a.address),
-      esc(a.preferredPosition),
-      esc(a.location),
-      esc(a.aadhaarNumber),
-      esc(a.panNumber),
-      esc(a.uanNumber),
-      esc(a.bankAccountHolderName),
-      esc(a.bankName),
-      esc(a.accountNumber),
-      esc(a.ifscCode),
-      esc(a.photoFileName),
-      esc(a.signatureFileName),
-      esc(a.resumeFileName),
-      a.status || 'Under Review'
-    ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `trivanta_candidates_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -94,17 +99,17 @@ export const ApplicationsTab = () => {
             <h2 className="text-xl font-bold text-white">Career Applicants ({applications.length})</h2>
           </div>
           <p className="text-xs text-brand-textMuted mt-1">
-            Recruitment submissions from the Careers portal. Track applicant statuses and review credentials.
+            All submitted career applications are stored here and ready to download in Excel (.xlsx) format.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={exportCSV}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-electric to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all flex-shrink-0 cursor-pointer"
+          onClick={() => downloadApplicationsExcel(applications)}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all flex-shrink-0 cursor-pointer"
         >
-          <Download className="w-4 h-4" />
-          <span>Export Candidates CSV</span>
+          <FileSpreadsheet className="w-4 h-4" />
+          <span>Download Excel (.xlsx)</span>
         </button>
       </div>
 
@@ -133,7 +138,7 @@ export const ApplicationsTab = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search candidate name, role, city..."
+            placeholder="Search name, role, city, PAN..."
             className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#040E1B] border border-brand-border/60 text-xs text-white placeholder-brand-textMuted/60 focus:outline-none focus:border-brand-cyan"
           />
         </div>
@@ -141,13 +146,13 @@ export const ApplicationsTab = () => {
 
       {/* Table */}
       <div className="overflow-x-auto rounded-3xl border border-brand-border/60 bg-[#0A1E2E]/70 shadow-2xl">
-        <table className="w-full min-w-[760px] text-left border-collapse">
+        <table className="w-full min-w-[820px] text-left border-collapse">
           <thead>
             <tr className="border-b border-white/10 bg-[#040E1B]/80 text-[11px] font-bold text-brand-textMuted uppercase tracking-wider">
               <th className="p-4">Candidate</th>
               <th className="p-4">Applied Position</th>
-              <th className="p-4">Location</th>
-              <th className="p-4">Resume / CV</th>
+              <th className="p-4">Interested Location</th>
+              <th className="p-4">KYC &amp; Bank</th>
               <th className="p-4">Status</th>
               <th className="p-4 text-right">Actions</th>
             </tr>
@@ -156,23 +161,34 @@ export const ApplicationsTab = () => {
             {filtered.map((app) => (
               <tr key={app.id} className="hover:bg-white/5 transition-colors">
                 <td className="p-4">
-                  <p className="font-bold text-white text-sm">{app.fullName}</p>
-                  <a
-                    href={`tel:${(app.phone || '').replace(/\s+/g, '')}`}
-                    className="text-brand-cyan hover:underline flex items-center gap-1 text-[11px] mt-0.5"
-                  >
-                    <Phone className="w-3 h-3" />
-                    <span>{app.phone}</span>
-                  </a>
-                  {app.email && (
-                    <a
-                      href={`mailto:${app.email}`}
-                      className="text-brand-textMuted hover:text-white flex items-center gap-1 text-[10px] mt-0.5"
-                    >
-                      <Mail className="w-3 h-3" />
-                      <span>{app.email}</span>
-                    </a>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {app.photoDataUrl && (
+                      <img
+                        src={app.photoDataUrl}
+                        alt={app.fullName}
+                        className="w-9 h-9 rounded-lg object-cover border border-white/15 flex-shrink-0"
+                      />
+                    )}
+                    <div>
+                      <p className="font-bold text-white text-sm">{app.fullName}</p>
+                      <a
+                        href={`tel:${(app.phone || '').replace(/\s+/g, '')}`}
+                        className="text-brand-cyan hover:underline flex items-center gap-1 text-[11px] mt-0.5"
+                      >
+                        <Phone className="w-3 h-3" />
+                        <span>{app.phone}</span>
+                      </a>
+                      {app.email && (
+                        <a
+                          href={`mailto:${app.email}`}
+                          className="text-brand-textMuted hover:text-white flex items-center gap-1 text-[10px] mt-0.5"
+                        >
+                          <Mail className="w-3 h-3" />
+                          <span>{app.email}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </td>
 
                 <td className="p-4">
@@ -186,11 +202,19 @@ export const ApplicationsTab = () => {
                   </div>
                 </td>
 
-                <td className="p-4">
-                  <div className="flex items-center gap-1.5 text-[11px] text-brand-cyan font-mono bg-[#040E1B] px-2.5 py-1 rounded-lg border border-white/10 max-w-xs truncate">
-                    <FileText className="w-3.5 h-3.5 flex-shrink-0" />
-                    <span className="truncate">{app.resumeFileName || 'Resume.pdf'}</span>
-                  </div>
+                <td className="p-4 text-[11px] text-brand-textMuted space-y-0.5">
+                  {app.aadhaarNumber && (
+                    <p><span className="text-white/70">Aadhaar:</span> {app.aadhaarNumber}</p>
+                  )}
+                  {app.panNumber && (
+                    <p><span className="text-white/70">PAN:</span> {app.panNumber}</p>
+                  )}
+                  {app.bankName && (
+                    <p className="truncate max-w-[180px]"><span className="text-white/70">Bank:</span> {app.bankName}</p>
+                  )}
+                  {!app.aadhaarNumber && !app.panNumber && !app.bankName && (
+                    <span className="text-brand-textMuted/60">—</span>
+                  )}
                 </td>
 
                 <td className="p-4 whitespace-nowrap">
@@ -209,13 +233,23 @@ export const ApplicationsTab = () => {
 
                 <td className="p-4 whitespace-nowrap text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <a
-                      href={`tel:${(app.phone || '').replace(/\s+/g, '')}`}
-                      className="p-1.5 rounded-lg bg-[#040E1B] hover:bg-emerald-600 text-white border border-white/10 transition-colors"
-                      title="Call Candidate"
+                    <button
+                      type="button"
+                      onClick={() => setSelectedApp(app)}
+                      className="p-1.5 rounded-lg bg-[#040E1B] hover:bg-brand-cyan hover:text-[#040D1A] text-white border border-white/10 transition-colors"
+                      title="View Full Application"
                     >
-                      <Phone className="w-3.5 h-3.5" />
-                    </a>
+                      <Eye className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => downloadApplicationsExcel([app], `candidate_${(app.fullName || 'application').replace(/\s+/g, '_')}`)}
+                      className="p-1.5 rounded-lg bg-[#040E1B] hover:bg-emerald-600 text-white border border-white/10 transition-colors"
+                      title="Download Candidate Excel"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
 
                     <button
                       type="button"
@@ -243,6 +277,74 @@ export const ApplicationsTab = () => {
           </div>
         )}
       </div>
+
+      {/* Candidate Detail Modal */}
+      {selectedApp && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0A1E2E] border border-brand-border rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <h3 className="text-xl font-bold text-white">{selectedApp.fullName}</h3>
+                <p className="text-xs text-brand-cyan mt-0.5">
+                  {selectedApp.preferredPosition} &bull; {selectedApp.location}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedApp(null)}
+                className="p-1.5 rounded-lg bg-[#040E1B] text-brand-textMuted hover:text-white border border-white/10"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div><span className="text-brand-textMuted">Date of Birth:</span> <span className="text-white font-semibold">{selectedApp.dob || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Gender / Marital:</span> <span className="text-white font-semibold">{[selectedApp.gender, selectedApp.maritalStatus].filter(Boolean).join(' / ') || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Father&apos;s Name:</span> <span className="text-white font-semibold">{selectedApp.fatherName || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Mother&apos;s Name:</span> <span className="text-white font-semibold">{selectedApp.motherName || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Phone:</span> <span className="text-white font-semibold">{selectedApp.phone || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Email:</span> <span className="text-white font-semibold">{selectedApp.email || '—'}</span></div>
+              <div className="sm:col-span-2"><span className="text-brand-textMuted">Address:</span> <span className="text-white font-semibold">{selectedApp.address || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Aadhaar:</span> <span className="text-white font-semibold">{selectedApp.aadhaarNumber || '—'}</span></div>
+              <div><span className="text-brand-textMuted">PAN:</span> <span className="text-white font-semibold">{selectedApp.panNumber || '—'}</span></div>
+              <div><span className="text-brand-textMuted">UAN:</span> <span className="text-white font-semibold">{selectedApp.uanNumber || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Account Holder:</span> <span className="text-white font-semibold">{selectedApp.bankAccountHolderName || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Bank Name:</span> <span className="text-white font-semibold">{selectedApp.bankName || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Account Number:</span> <span className="text-white font-semibold">{selectedApp.accountNumber || '—'}</span></div>
+              <div><span className="text-brand-textMuted">IFSC Code:</span> <span className="text-white font-semibold">{selectedApp.ifscCode || '—'}</span></div>
+            </div>
+
+            {(selectedApp.photoDataUrl || selectedApp.signatureDataUrl) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+                {selectedApp.photoDataUrl && (
+                  <div className="p-3 rounded-xl bg-[#040E1B] border border-white/10">
+                    <p className="text-[11px] font-bold text-brand-textMuted uppercase mb-2">Passport Photo</p>
+                    <img src={selectedApp.photoDataUrl} alt="Candidate Photo" className="h-28 rounded-lg object-contain" />
+                  </div>
+                )}
+                {selectedApp.signatureDataUrl && (
+                  <div className="p-3 rounded-xl bg-[#040E1B] border border-white/10">
+                    <p className="text-[11px] font-bold text-brand-textMuted uppercase mb-2">Signature</p>
+                    <img src={selectedApp.signatureDataUrl} alt="Candidate Signature" className="h-28 rounded-lg object-contain bg-white/95 p-1" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => downloadApplicationsExcel([selectedApp], `candidate_${(selectedApp.fullName || 'application').replace(/\s+/g, '_')}`)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+              >
+                <FileSpreadsheet className="w-4 h-4" />
+                <span>Download Excel (.xlsx)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
