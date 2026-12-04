@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { useCompanyConfig } from '../../context/ConfigContext';
-import { Briefcase, Search, Phone, Mail, MapPin, Trash2, Download, Eye, X, FileSpreadsheet } from 'lucide-react';
+import { Briefcase, Search, Phone, Mail, MapPin, Trash2, Download, Eye, X, FileSpreadsheet, FileText } from 'lucide-react';
 
 const buildExcelRows = (list) =>
   list.map((a) => ({
@@ -54,6 +56,117 @@ const downloadApplicationsExcel = (list, filenamePrefix = 'trivanta_candidates')
   XLSX.writeFile(workbook, `${filenamePrefix}_${dateStamp}.xlsx`);
 };
 
+const downloadApplicationsPDF = (list) => {
+  if (!list || list.length === 0) {
+    alert('No applications to export');
+    return;
+  }
+
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  doc.setFontSize(14);
+  doc.setTextColor(4, 13, 26);
+  doc.text('TRIVANTA IMPEX FACILITY & MANAGEMENT PVT. LTD.', 14, 14);
+  doc.setFontSize(10);
+  doc.setTextColor(80, 90, 105);
+  doc.text(`Career Applications Report (${list.length} Applicants) • Generated ${new Date().toLocaleString()}`, 14, 20);
+
+  autoTable(doc, {
+    startY: 25,
+    styles: { fontSize: 7, cellPadding: 2, overflow: 'linebreak' },
+    headStyles: { fillColor: [10, 30, 46], textColor: [0, 212, 255], fontStyle: 'bold' },
+    head: [[
+      'Name', 'DOB', 'Father / Mother', 'Gender / Marital', 'Phone / Email',
+      'Position & Location', 'Address', 'Aadhaar / PAN / UAN', 'Bank Details', 'Status'
+    ]],
+    body: list.map((a) => [
+      a.fullName || '—',
+      a.dob || '—',
+      `F: ${a.fatherName || '—'}\nM: ${a.motherName || '—'}`,
+      `${a.gender || '—'}\n${a.maritalStatus || '—'}`,
+      `${a.phone || '—'}\n${a.email || '—'}`,
+      `${a.preferredPosition || '—'}\nLoc: ${a.location || '—'}`,
+      a.address || '—',
+      `Aadhaar: ${a.aadhaarNumber || '—'}\nPAN: ${a.panNumber || '—'}\nUAN: ${a.uanNumber || '—'}`,
+      `${a.bankAccountHolderName || '—'}\n${a.bankName || '—'}\nA/C: ${a.accountNumber || '—'}\nIFSC: ${a.ifscCode || '—'}`,
+      a.status || 'Under Review',
+    ]),
+  });
+
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  doc.save(`trivanta_candidates_${dateStamp}.pdf`);
+};
+
+const downloadSingleCandidatePDF = (app) => {
+  if (!app) return;
+
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  doc.setFontSize(15);
+  doc.setTextColor(4, 13, 26);
+  doc.text('TRIVANTA IMPEX — CAREER APPLICATION', 14, 16);
+  doc.setFontSize(9);
+  doc.setTextColor(90, 100, 115);
+  doc.text(
+    `Application ID: ${app.id || '—'}   |   Status: ${app.status || 'Under Review'}   |   Submitted: ${
+      app.createdAt ? new Date(app.createdAt).toLocaleString() : '—'
+    }`,
+    14,
+    22
+  );
+
+  autoTable(doc, {
+    startY: 28,
+    theme: 'grid',
+    styles: { fontSize: 9, cellPadding: 2.5 },
+    headStyles: { fillColor: [10, 30, 46], textColor: [0, 212, 255] },
+    head: [['Field', 'Candidate Details']],
+    body: [
+      ['Full Name', app.fullName || '—'],
+      ['Date of Birth', app.dob || '—'],
+      ["Father's Name", app.fatherName || '—'],
+      ["Mother's Name", app.motherName || '—'],
+      ['Gender', app.gender || '—'],
+      ['Marital Status', app.maritalStatus || '—'],
+      ['Phone Number', app.phone || '—'],
+      ['Email Address', app.email || '—'],
+      ['Residential Address', app.address || '—'],
+      ['Preferred Position', app.preferredPosition || '—'],
+      ['Interested Location', app.location || '—'],
+      ['Aadhaar Number', app.aadhaarNumber || '—'],
+      ['PAN Number', app.panNumber || '—'],
+      ['UAN Number', app.uanNumber || '—'],
+      ['Bank Account Holder Name', app.bankAccountHolderName || '—'],
+      ['Bank Name', app.bankName || '—'],
+      ['Account Number', app.accountNumber || '—'],
+      ['IFSC Code', app.ifscCode || '—'],
+    ],
+  });
+
+  let yPos = (doc.lastAutoTable?.finalY || 180) + 10;
+  if (app.photoDataUrl || app.signatureDataUrl) {
+    if (yPos > 240) {
+      doc.addPage();
+      yPos = 20;
+    }
+    doc.setFontSize(10);
+    doc.setTextColor(4, 13, 26);
+    if (app.photoDataUrl) {
+      try {
+        doc.text('Passport Photo:', 14, yPos);
+        doc.addImage(app.photoDataUrl, 'JPEG', 14, yPos + 3, 35, 35);
+      } catch (e) {}
+    }
+    if (app.signatureDataUrl) {
+      try {
+        doc.text('Signature:', 70, yPos);
+        doc.addImage(app.signatureDataUrl, 'JPEG', 70, yPos + 3, 55, 25);
+      } catch (e) {}
+    }
+  }
+
+  const safeName = (app.fullName || 'application').replace(/[^a-z0-9]+/gi, '_');
+  doc.save(`candidate_${safeName}.pdf`);
+};
+
 export const ApplicationsTab = () => {
   const { applications, updateApplicationStatus, deleteApplication } = useCompanyConfig();
 
@@ -103,14 +216,25 @@ export const ApplicationsTab = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => downloadApplicationsExcel(applications)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all flex-shrink-0 cursor-pointer"
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          <span>Download Excel (.xlsx)</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+          <button
+            type="button"
+            onClick={() => downloadApplicationsExcel(applications)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all cursor-pointer"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Download Excel (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => downloadApplicationsPDF(applications)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all cursor-pointer"
+          >
+            <FileText className="w-4 h-4" />
+            <span>Download PDF</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search */}
@@ -253,6 +377,15 @@ export const ApplicationsTab = () => {
 
                     <button
                       type="button"
+                      onClick={() => downloadSingleCandidatePDF(app)}
+                      className="p-1.5 rounded-lg bg-[#040E1B] hover:bg-rose-600 text-white border border-white/10 transition-colors"
+                      title="Download Candidate PDF"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => {
                         if (window.confirm(`Delete candidate ${app.fullName}?`)) {
                           deleteApplication(app.id);
@@ -332,7 +465,7 @@ export const ApplicationsTab = () => {
               </div>
             )}
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-white/10">
+            <div className="flex flex-wrap justify-end gap-3 pt-2 border-t border-white/10">
               <button
                 type="button"
                 onClick={() => downloadApplicationsExcel([selectedApp], `candidate_${(selectedApp.fullName || 'application').replace(/\s+/g, '_')}`)}
@@ -340,6 +473,15 @@ export const ApplicationsTab = () => {
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 <span>Download Excel (.xlsx)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => downloadSingleCandidatePDF(selectedApp)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors"
+              >
+                <FileText className="w-4 h-4" />
+                <span>Download PDF</span>
               </button>
             </div>
           </div>
