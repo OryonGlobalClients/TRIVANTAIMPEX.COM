@@ -76,6 +76,15 @@ export const Footer = () => {
                 >
                   <Instagram className="w-4 h-4" />
                 </a>
+                <Link
+                  to="/admin"
+                  className="px-3 py-2.5 rounded-lg bg-brand-card hover:bg-brand-electric text-brand-textMuted hover:text-white border border-brand-border/50 hover:border-transparent transition-all inline-flex items-center gap-1.5"
+                  aria-label="Admin Portal"
+                  title="Admin Portal"
+                >
+                  <Lock className="w-4 h-4 text-brand-cyan" />
+                  <span className="text-xs font-semibold">Admin</span>
+                </Link>
               </div>
             </div>
 
@@ -174,13 +183,6 @@ export const Footer = () => {
               >
                 Terms and Conditions
               </button>
-              <Link
-                to="/admin"
-                className="hover:text-brand-cyan transition-colors flex items-center gap-1.5 opacity-70 hover:opacity-100"
-              >
-                <Lock className="w-3 h-3 text-brand-cyan" />
-                <span>Admin Portal</span>
-              </Link>
             </div>
 
             <button
