@@ -145,7 +145,7 @@ export const DEFAULT_COMPANY_CONFIG = {
     officeHours: "Monday – Saturday: 9:00 AM – 6:30 PM",
     socialLinks: {
       youtube: "https://youtube.com/@trivantaimpex?si=l69UV01YOPrLpEet",
-      facebook: "https://facebook.com/trivantaimpex",
+      facebook: "https://www.facebook.com/share/1HEeeuaX7k/",
       instagram: "https://www.instagram.com/trivanta.impex?dmpr=MXFxeDE0OXFhYTg3aQ=="
     }
   },
