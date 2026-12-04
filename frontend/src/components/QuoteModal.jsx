@@ -69,8 +69,7 @@ export const QuoteModal = ({
 
     setIsSubmitting(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      addInquiry({
+      await addInquiry({
         fullName: formData.fullName,
         companyName: formData.companyName,
         phone: formData.phone,

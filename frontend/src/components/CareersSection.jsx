@@ -233,8 +233,7 @@ export const CareersSection = () => {
         compressImageToDataUrl(files.photo),
         compressImageToDataUrl(files.signature)
       ]);
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      addApplication({
+      await addApplication({
         ...formData,
         photoFileName: files.photo?.name || '',
         signatureFileName: files.signature?.name || '',

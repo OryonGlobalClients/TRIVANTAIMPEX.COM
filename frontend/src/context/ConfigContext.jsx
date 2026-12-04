@@ -6,6 +6,18 @@ const ConfigContext = createContext(null);
 const CONFIG_STORAGE_KEY = 'TRIVANTA_CUSTOM_CONFIG';
 const INQUIRIES_STORAGE_KEY = 'trivanta_inquiries';
 const APPLICATIONS_STORAGE_KEY = 'trivanta_applications';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+
+const apiRequest = async (path, options = {}) => {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options,
+  });
+  if (!res.ok) {
+    throw new Error(`API ${res.status}: ${res.statusText}`);
+  }
+  return res.json();
+};
 
 // Initial demo inquiries if none exist yet
 const INITIAL_DEMO_INQUIRIES = [
@@ -127,6 +139,39 @@ export const ConfigProvider = ({ children }) => {
     } catch (e) {}
   }, [applications]);
 
+  // Sync inquiries, applications, and config from backend on mount
+  useEffect(() => {
+    let active = true;
+    const loadFromBackend = async () => {
+      try {
+        const [remoteInquiries, remoteApps, remoteConfig] = await Promise.all([
+          apiRequest('/api/inquiries').catch(() => null),
+          apiRequest('/api/applications').catch(() => null),
+          apiRequest('/api/config').catch(() => null),
+        ]);
+
+        if (!active) return;
+        if (Array.isArray(remoteInquiries)) {
+          setInquiries(remoteInquiries);
+        }
+        if (Array.isArray(remoteApps)) {
+          setApplications(remoteApps);
+        }
+        if (remoteConfig && typeof remoteConfig === 'object') {
+          const merged = { ...DEFAULT_COMPANY_CONFIG, ...remoteConfig };
+          Object.assign(COMPANY_CONFIG, merged);
+          setConfig(merged);
+        }
+      } catch (err) {
+        console.warn('Backend sync skipped (using local cache):', err.message);
+      }
+    };
+    loadFromBackend();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Update Config
   const updateConfig = (newConfig) => {
     try {
@@ -134,6 +179,10 @@ export const ConfigProvider = ({ children }) => {
       Object.assign(COMPANY_CONFIG, newConfig);
       setConfig({ ...newConfig });
       setLastSaved(new Date().toLocaleTimeString());
+      apiRequest('/api/config', {
+        method: 'PUT',
+        body: JSON.stringify(newConfig),
+      }).catch((err) => console.warn('Failed to sync config to backend:', err.message));
       return { success: true };
     } catch (err) {
       console.error('Failed to save config:', err);
@@ -177,47 +226,81 @@ export const ConfigProvider = ({ children }) => {
   };
 
   // Inquiry Helpers
-  const addInquiry = (inquiry) => {
-    const newInquiry = {
-      ...inquiry,
-      id: 'inq_' + Date.now().toString(36),
-      status: 'New',
-      createdAt: new Date().toISOString()
-    };
-    setInquiries(prev => [newInquiry, ...prev]);
-    return newInquiry;
+  const addInquiry = async (inquiry) => {
+    try {
+      const saved = await apiRequest('/api/inquiries', {
+        method: 'POST',
+        body: JSON.stringify(inquiry),
+      });
+      setInquiries(prev => [saved, ...prev]);
+      return saved;
+    } catch (err) {
+      console.warn('Backend inquiry save failed, storing locally:', err.message);
+      const newInquiry = {
+        ...inquiry,
+        id: 'inq_' + Date.now().toString(36),
+        status: 'New',
+        createdAt: new Date().toISOString()
+      };
+      setInquiries(prev => [newInquiry, ...prev]);
+      return newInquiry;
+    }
   };
 
   const updateInquiryStatus = (id, newStatus) => {
     setInquiries(prev =>
       prev.map(inq => (inq.id === id ? { ...inq, status: newStatus } : inq))
     );
+    apiRequest(`/api/inquiries/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: newStatus }),
+    }).catch((err) => console.warn('Failed to update inquiry status on backend:', err.message));
   };
 
   const deleteInquiry = (id) => {
     setInquiries(prev => prev.filter(inq => inq.id !== id));
+    apiRequest(`/api/inquiries/${id}`, { method: 'DELETE' }).catch((err) =>
+      console.warn('Failed to delete inquiry on backend:', err.message)
+    );
   };
 
   // Application Helpers
-  const addApplication = (app) => {
-    const newApp = {
-      ...app,
-      id: 'app_' + Date.now().toString(36),
-      status: 'Under Review',
-      createdAt: new Date().toISOString()
-    };
-    setApplications(prev => [newApp, ...prev]);
-    return newApp;
+  const addApplication = async (app) => {
+    try {
+      const saved = await apiRequest('/api/applications', {
+        method: 'POST',
+        body: JSON.stringify(app),
+      });
+      setApplications(prev => [saved, ...prev]);
+      return saved;
+    } catch (err) {
+      console.warn('Backend application save failed, storing locally:', err.message);
+      const newApp = {
+        ...app,
+        id: 'app_' + Date.now().toString(36),
+        status: 'Under Review',
+        createdAt: new Date().toISOString()
+      };
+      setApplications(prev => [newApp, ...prev]);
+      return newApp;
+    }
   };
 
   const updateApplicationStatus = (id, newStatus) => {
     setApplications(prev =>
       prev.map(app => (app.id === id ? { ...app, status: newStatus } : app))
     );
+    apiRequest(`/api/applications/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: newStatus }),
+    }).catch((err) => console.warn('Failed to update application status on backend:', err.message));
   };
 
   const deleteApplication = (id) => {
     setApplications(prev => prev.filter(app => app.id !== id));
+    apiRequest(`/api/applications/${id}`, { method: 'DELETE' }).catch((err) =>
+      console.warn('Failed to delete application on backend:', err.message)
+    );
   };
 
   return (
