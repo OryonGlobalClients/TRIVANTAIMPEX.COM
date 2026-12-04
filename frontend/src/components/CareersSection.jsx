@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useCompanyConfig } from '../context/ConfigContext';
-import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, FileText, Image as ImageIcon, PenTool, X } from 'lucide-react';
+import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, Image as ImageIcon, PenTool, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const INITIAL_FORM_DATA = {
@@ -93,7 +93,7 @@ const FileUploadBox = ({ id, label, accept, hint, file, error, icon: Icon, requi
 export const CareersSection = () => {
   const { addApplication } = useCompanyConfig();
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-  const [files, setFiles] = useState({ photo: null, signature: null, resume: null });
+  const [files, setFiles] = useState({ photo: null, signature: null });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -185,7 +185,6 @@ export const CareersSection = () => {
 
     if (!files.photo) newErrors.photo = 'Please upload your passport size photo';
     if (!files.signature) newErrors.signature = 'Please upload your signature';
-    if (!files.resume) newErrors.resume = 'Please attach your CV/Resume (PDF or Word)';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -202,8 +201,7 @@ export const CareersSection = () => {
       addApplication({
         ...formData,
         photoFileName: files.photo?.name || '',
-        signatureFileName: files.signature?.name || '',
-        resumeFileName: files.resume?.name || 'Resume_uploaded.pdf'
+        signatureFileName: files.signature?.name || ''
       });
 
       setSubmitSuccess(true);
@@ -214,7 +212,7 @@ export const CareersSection = () => {
       });
 
       setFormData(INITIAL_FORM_DATA);
-      setFiles({ photo: null, signature: null, resume: null });
+      setFiles({ photo: null, signature: null });
     } catch (err) {
       setErrors({ form: 'An unexpected error occurred. Please try again or email careers@trivantaimpex.com.' });
     } finally {
@@ -649,18 +647,6 @@ export const CareersSection = () => {
                       onRemove={() => setFiles((prev) => ({ ...prev, signature: null }))}
                     />
                   </div>
-
-                  <FileUploadBox
-                    id="resumeUpload"
-                    label="Upload Resume (PDF, DOC, DOCX up to 5MB)"
-                    accept=".pdf,.doc,.docx"
-                    hint="Accepted formats: PDF, DOC, DOCX"
-                    file={files.resume}
-                    error={errors.resume}
-                    icon={FileText}
-                    onChange={handleFileChange('resume', 5)}
-                    onRemove={() => setFiles((prev) => ({ ...prev, resume: null }))}
-                  />
                 </div>
 
                 <div className="pt-2">
