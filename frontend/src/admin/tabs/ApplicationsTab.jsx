@@ -24,16 +24,38 @@ export const ApplicationsTab = () => {
       alert('No applications to export');
       return;
     }
-    const headers = ['ID', 'Date', 'Full Name', 'Phone', 'Email', 'Position', 'Location', 'Resume File', 'Status'];
+    const headers = [
+      'ID', 'Date', 'Full Name', 'DOB', 'Father Name', 'Mother Name',
+      'Gender', 'Marital Status', 'Phone', 'Email', 'Address',
+      'Preferred Position', 'Interested Location', 'Aadhaar', 'PAN', 'UAN',
+      'Bank Account Holder', 'Bank Name', 'Account Number', 'IFSC Code',
+      'Photo File', 'Signature File', 'Resume File', 'Status'
+    ];
+    const esc = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
     const rows = applications.map(a => [
       a.id,
       a.createdAt ? new Date(a.createdAt).toLocaleString() : '',
-      `"${(a.fullName || '').replace(/"/g, '""')}"`,
-      `"${(a.phone || '').replace(/"/g, '""')}"`,
-      `"${(a.email || '').replace(/"/g, '""')}"`,
-      `"${(a.preferredPosition || '').replace(/"/g, '""')}"`,
-      `"${(a.location || '').replace(/"/g, '""')}"`,
-      `"${(a.resumeFileName || '').replace(/"/g, '""')}"`,
+      esc(a.fullName),
+      esc(a.dob),
+      esc(a.fatherName),
+      esc(a.motherName),
+      esc(a.gender),
+      esc(a.maritalStatus),
+      esc(a.phone),
+      esc(a.email),
+      esc(a.address),
+      esc(a.preferredPosition),
+      esc(a.location),
+      esc(a.aadhaarNumber),
+      esc(a.panNumber),
+      esc(a.uanNumber),
+      esc(a.bankAccountHolderName),
+      esc(a.bankName),
+      esc(a.accountNumber),
+      esc(a.ifscCode),
+      esc(a.photoFileName),
+      esc(a.signatureFileName),
+      esc(a.resumeFileName),
       a.status || 'Under Review'
     ]);
 

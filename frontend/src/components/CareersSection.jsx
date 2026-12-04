@@ -1,67 +1,191 @@
 import React, { useState } from 'react';
 import { useCompanyConfig } from '../context/ConfigContext';
-import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, FileText, X } from 'lucide-react';
+import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, FileText, Image as ImageIcon, PenTool, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
+
+const INITIAL_FORM_DATA = {
+  fullName: '',
+  dob: '',
+  fatherName: '',
+  motherName: '',
+  gender: '',
+  maritalStatus: '',
+  phone: '',
+  email: '',
+  address: '',
+  preferredPosition: 'Security Officer (Armed / Unarmed)',
+  location: '',
+  aadhaarNumber: '',
+  panNumber: '',
+  uanNumber: '',
+  bankAccountHolderName: '',
+  bankName: '',
+  accountNumber: '',
+  ifscCode: '',
+};
+
+const POSITIONS = [
+  'Security Officer (Armed / Unarmed)',
+  'Site Security Supervisor',
+  'Facility Operations Executive',
+  'Control Room & CCTV Operator',
+  'Fire & Safety Marshall',
+  'Customer Reception & Screening Attendant'
+];
+
+const inputClass = (hasError) =>
+  `w-full px-4 py-3 rounded-xl bg-brand-bgSecondary border ${
+    hasError ? 'border-red-500 focus:ring-red-500' : 'border-brand-border focus:border-brand-cyan'
+  } text-white placeholder-brand-textMuted/50 text-sm focus:outline-none focus:ring-1 focus:ring-brand-cyan transition-colors`;
+
+const FileUploadBox = ({ id, label, accept, hint, file, error, icon: Icon, required = true, onChange, onRemove }) => (
+  <div>
+    <label htmlFor={id} className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+      {label} {required && <span className="text-brand-cyan">*</span>}
+    </label>
+    <div
+      className={`relative border-2 border-dashed ${
+        error ? 'border-red-500/80' : 'border-brand-border/70 hover:border-brand-cyan/70'
+      } rounded-xl p-5 text-center transition-colors bg-brand-bgSecondary/50`}
+    >
+      <input
+        type="file"
+        id={id}
+        accept={accept}
+        onChange={onChange}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      />
+
+      {file ? (
+        <div className="flex items-center justify-center gap-3 relative z-10">
+          <Icon className="w-5 h-5 text-brand-cyan flex-shrink-0" />
+          <span className="text-sm font-semibold text-white truncate max-w-[200px] sm:max-w-xs">{file.name}</span>
+          <span className="text-xs text-brand-textMuted flex-shrink-0">
+            ({(file.size / 1024 / 1024).toFixed(2)} MB)
+          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onRemove();
+            }}
+            className="p-1 hover:text-red-400 text-brand-textMuted"
+            title="Remove file"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-1.5">
+          <Upload className="w-7 h-7 text-brand-cyan/80" />
+          <p className="text-sm font-semibold text-white">
+            Click to browse or drag and drop
+          </p>
+          <p className="text-xs text-brand-textMuted">{hint}</p>
+        </div>
+      )}
+    </div>
+    {error && <p className="text-red-400 text-xs mt-1.5">{error}</p>}
+  </div>
+);
 
 export const CareersSection = () => {
   const { addApplication } = useCompanyConfig();
-  const [formData, setFormData] = useState({
-    fullName: '',
-    phone: '',
-    email: '',
-    preferredPosition: 'Security Officer (Armed / Unarmed)',
-    location: '',
-  });
-
-  const [resumeFile, setResumeFile] = useState(null);
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
+  const [files, setFiles] = useState({ photo: null, signature: null, resume: null });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  const positions = [
-    'Security Officer (Armed / Unarmed)',
-    'Site Security Supervisor',
-    'Facility Operations Executive',
-    'Control Room & CCTV Operator',
-    'Fire & Safety Marshall',
-    'Customer Reception & Screening Attendant'
-  ];
-
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    let { value } = e.target;
+
+    if (name === 'panNumber' || name === 'ifscCode') {
+      value = value.toUpperCase();
+    } else if (name === 'aadhaarNumber' || name === 'uanNumber' || name === 'accountNumber') {
+      value = value.replace(/\D/g, '');
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = (key, maxSizeMB = 5) => (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size > 5 * 1024 * 1024) {
-        setErrors((prev) => ({ ...prev, resume: 'File size must be under 5MB' }));
+      if (file.size > maxSizeMB * 1024 * 1024) {
+        setErrors((prev) => ({ ...prev, [key]: `File size must be under ${maxSizeMB}MB` }));
         return;
       }
-      setResumeFile(file);
-      setErrors((prev) => ({ ...prev, resume: '' }));
+      setFiles((prev) => ({ ...prev, [key]: file }));
+      setErrors((prev) => ({ ...prev, [key]: '' }));
     }
   };
 
   const validate = () => {
     const newErrors = {};
     if (!formData.fullName.trim()) newErrors.fullName = 'Full Name is required';
+    if (!formData.dob) newErrors.dob = 'Date of Birth is required';
+    if (!formData.fatherName.trim()) newErrors.fatherName = "Father's Name is required";
+    if (!formData.motherName.trim()) newErrors.motherName = "Mother's Name is required";
+    if (!formData.gender) newErrors.gender = 'Gender is required';
+    if (!formData.maritalStatus) newErrors.maritalStatus = 'Marital Status is required';
+
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
-    } else if (!/^[0-9+-\s()]{7,15}$/.test(formData.phone)) {
+    } else if (!/^[0-9+\-\s()]{7,15}$/.test(formData.phone)) {
       newErrors.phone = 'Please enter a valid phone number';
     }
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email address is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
-    if (!formData.location.trim()) newErrors.location = 'Current location is required';
-    if (!resumeFile) newErrors.resume = 'Please attach your CV/Resume (PDF or Word)';
+
+    if (!formData.address.trim()) newErrors.address = 'Address is required';
+    if (!formData.location.trim()) newErrors.location = 'Interested location is required';
+
+    if (!formData.aadhaarNumber.trim()) {
+      newErrors.aadhaarNumber = 'Aadhaar number is required';
+    } else if (!/^\d{12}$/.test(formData.aadhaarNumber)) {
+      newErrors.aadhaarNumber = 'Aadhaar number must be 12 digits';
+    }
+
+    if (!formData.panNumber.trim()) {
+      newErrors.panNumber = 'PAN number is required';
+    } else if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(formData.panNumber)) {
+      newErrors.panNumber = 'Enter a valid 10-character PAN (e.g. ABCDE1234F)';
+    }
+
+    if (formData.uanNumber && !/^\d{12}$/.test(formData.uanNumber)) {
+      newErrors.uanNumber = 'UAN must be 12 digits';
+    }
+
+    if (!formData.bankAccountHolderName.trim()) {
+      newErrors.bankAccountHolderName = 'Account holder name is required';
+    }
+    if (!formData.bankName.trim()) {
+      newErrors.bankName = 'Bank name is required';
+    }
+    if (!formData.accountNumber.trim()) {
+      newErrors.accountNumber = 'Account number is required';
+    } else if (!/^\d{9,18}$/.test(formData.accountNumber)) {
+      newErrors.accountNumber = 'Account number must be 9 to 18 digits';
+    }
+    if (!formData.ifscCode.trim()) {
+      newErrors.ifscCode = 'IFSC code is required';
+    } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(formData.ifscCode)) {
+      newErrors.ifscCode = 'Enter a valid 11-character IFSC code (e.g. SBIN0001234)';
+    }
+
+    if (!files.photo) newErrors.photo = 'Please upload your passport size photo';
+    if (!files.signature) newErrors.signature = 'Please upload your signature';
+    if (!files.resume) newErrors.resume = 'Please attach your CV/Resume (PDF or Word)';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -76,12 +200,10 @@ export const CareersSection = () => {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       addApplication({
-        fullName: formData.fullName,
-        phone: formData.phone,
-        email: formData.email,
-        preferredPosition: formData.preferredPosition,
-        location: formData.location,
-        resumeFileName: resumeFile?.name || 'Resume_uploaded.pdf'
+        ...formData,
+        photoFileName: files.photo?.name || '',
+        signatureFileName: files.signature?.name || '',
+        resumeFileName: files.resume?.name || 'Resume_uploaded.pdf'
       });
 
       setSubmitSuccess(true);
@@ -91,14 +213,8 @@ export const CareersSection = () => {
         origin: { y: 0.6 }
       });
 
-      setFormData({
-        fullName: '',
-        phone: '',
-        email: '',
-        preferredPosition: 'Security Officer (Armed / Unarmed)',
-        location: '',
-      });
-      setResumeFile(null);
+      setFormData(INITIAL_FORM_DATA);
+      setFiles({ photo: null, signature: null, resume: null });
     } catch (err) {
       setErrors({ form: 'An unexpected error occurred. Please try again or email careers@trivantaimpex.com.' });
     } finally {
@@ -155,7 +271,7 @@ export const CareersSection = () => {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="space-y-8">
                 
                 {errors.form && (
                   <div className="p-4 rounded-xl bg-red-900/30 border border-red-500/50 text-red-200 text-xs flex items-center gap-3">
@@ -164,152 +280,387 @@ export const CareersSection = () => {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                      Full Name <span className="text-brand-cyan">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="fullName"
-                      value={formData.fullName}
-                      onChange={handleInputChange}
-                      placeholder="e.g. Ramesh Sharma"
-                      className={`w-full px-4 py-3 rounded-xl bg-brand-bgSecondary border ${
-                        errors.fullName ? 'border-red-500 focus:ring-red-500' : 'border-brand-border focus:border-brand-cyan'
-                      } text-white placeholder-brand-textMuted/50 text-sm focus:outline-none focus:ring-1 focus:ring-brand-cyan transition-colors`}
-                    />
-                    {errors.fullName && (
-                      <p className="text-red-400 text-xs mt-1.5">{errors.fullName}</p>
-                    )}
+                {/* Section 1: Personal Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Personal Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Full Name <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Ramesh Sharma"
+                        className={inputClass(errors.fullName)}
+                      />
+                      {errors.fullName && <p className="text-red-400 text-xs mt-1.5">{errors.fullName}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Date of Birth <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        name="dob"
+                        value={formData.dob}
+                        onChange={handleInputChange}
+                        className={inputClass(errors.dob)}
+                      />
+                      {errors.dob && <p className="text-red-400 text-xs mt-1.5">{errors.dob}</p>}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Father&apos;s Name <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="fatherName"
+                        value={formData.fatherName}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Suresh Sharma"
+                        className={inputClass(errors.fatherName)}
+                      />
+                      {errors.fatherName && <p className="text-red-400 text-xs mt-1.5">{errors.fatherName}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Mother&apos;s Name <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="motherName"
+                        value={formData.motherName}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Sunita Sharma"
+                        className={inputClass(errors.motherName)}
+                      />
+                      {errors.motherName && <p className="text-red-400 text-xs mt-1.5">{errors.motherName}</p>}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Gender <span className="text-brand-cyan">*</span>
+                      </label>
+                      <select
+                        name="gender"
+                        value={formData.gender}
+                        onChange={handleInputChange}
+                        className={`${inputClass(errors.gender)} cursor-pointer`}
+                      >
+                        <option value="" className="bg-brand-bgSecondary text-brand-textMuted">Select Gender</option>
+                        <option value="Male" className="bg-brand-bgSecondary text-white">Male</option>
+                        <option value="Female" className="bg-brand-bgSecondary text-white">Female</option>
+                        <option value="Other" className="bg-brand-bgSecondary text-white">Other</option>
+                      </select>
+                      {errors.gender && <p className="text-red-400 text-xs mt-1.5">{errors.gender}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Marital Status <span className="text-brand-cyan">*</span>
+                      </label>
+                      <select
+                        name="maritalStatus"
+                        value={formData.maritalStatus}
+                        onChange={handleInputChange}
+                        className={`${inputClass(errors.maritalStatus)} cursor-pointer`}
+                      >
+                        <option value="" className="bg-brand-bgSecondary text-brand-textMuted">Select Marital Status</option>
+                        <option value="Single" className="bg-brand-bgSecondary text-white">Single</option>
+                        <option value="Married" className="bg-brand-bgSecondary text-white">Married</option>
+                        <option value="Divorced" className="bg-brand-bgSecondary text-white">Divorced</option>
+                        <option value="Widowed" className="bg-brand-bgSecondary text-white">Widowed</option>
+                      </select>
+                      {errors.maritalStatus && <p className="text-red-400 text-xs mt-1.5">{errors.maritalStatus}</p>}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Phone Number <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="+91 98765 43210"
+                        className={inputClass(errors.phone)}
+                      />
+                      {errors.phone && <p className="text-red-400 text-xs mt-1.5">{errors.phone}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Email Address <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="name@example.com"
+                        className={inputClass(errors.email)}
+                      />
+                      {errors.email && <p className="text-red-400 text-xs mt-1.5">{errors.email}</p>}
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                      Phone Number <span className="text-brand-cyan">*</span>
+                      Full Residential Address <span className="text-brand-cyan">*</span>
                     </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
+                    <textarea
+                      name="address"
+                      rows={3}
+                      value={formData.address}
                       onChange={handleInputChange}
-                      placeholder="+91 98765 43210"
-                      className={`w-full px-4 py-3 rounded-xl bg-brand-bgSecondary border ${
-                        errors.phone ? 'border-red-500 focus:ring-red-500' : 'border-brand-border focus:border-brand-cyan'
-                      } text-white placeholder-brand-textMuted/50 text-sm focus:outline-none focus:ring-1 focus:ring-brand-cyan transition-colors`}
+                      placeholder="House/Flat No., Street, Village/Town, District, State, PIN Code"
+                      className={inputClass(errors.address)}
                     />
-                    {errors.phone && (
-                      <p className="text-red-400 text-xs mt-1.5">{errors.phone}</p>
-                    )}
+                    {errors.address && <p className="text-red-400 text-xs mt-1.5">{errors.address}</p>}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                      Email Address <span className="text-brand-cyan">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="name@example.com"
-                      className={`w-full px-4 py-3 rounded-xl bg-brand-bgSecondary border ${
-                        errors.email ? 'border-red-500 focus:ring-red-500' : 'border-brand-border focus:border-brand-cyan'
-                      } text-white placeholder-brand-textMuted/50 text-sm focus:outline-none focus:ring-1 focus:ring-brand-cyan transition-colors`}
-                    />
-                    {errors.email && (
-                      <p className="text-red-400 text-xs mt-1.5">{errors.email}</p>
-                    )}
+                {/* Section 2: Position & Location */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Position &amp; Location Preference
+                    </h3>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                      Preferred Position <span className="text-brand-cyan">*</span>
-                    </label>
-                    <select
-                      name="preferredPosition"
-                      value={formData.preferredPosition}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 rounded-xl bg-brand-bgSecondary border border-brand-border text-white text-sm focus:outline-none focus:border-brand-cyan transition-colors cursor-pointer"
-                    >
-                      {positions.map((pos) => (
-                        <option key={pos} value={pos} className="bg-brand-bgSecondary text-white">
-                          {pos}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Preferred Position <span className="text-brand-cyan">*</span>
+                      </label>
+                      <select
+                        name="preferredPosition"
+                        value={formData.preferredPosition}
+                        onChange={handleInputChange}
+                        className={`${inputClass(false)} cursor-pointer`}
+                      >
+                        {POSITIONS.map((pos) => (
+                          <option key={pos} value={pos} className="bg-brand-bgSecondary text-white">
+                            {pos}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Interested Location <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="location"
+                        value={formData.location}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Bhubaneswar / Raipur / Noida"
+                        className={inputClass(errors.location)}
+                      />
+                      {errors.location && <p className="text-red-400 text-xs mt-1.5">{errors.location}</p>}
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                    Current City / Location <span className="text-brand-cyan">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="location"
-                    value={formData.location}
-                    onChange={handleInputChange}
-                    placeholder="e.g. Noida / New Delhi / Greater Noida"
-                    className={`w-full px-4 py-3 rounded-xl bg-brand-bgSecondary border ${
-                      errors.location ? 'border-red-500' : 'border-brand-border'
-                    } text-white placeholder-brand-textMuted/50 text-sm focus:outline-none focus:border-brand-cyan transition-colors`}
+                {/* Section 3: KYC & Statutory Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      KYC &amp; Statutory Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Aadhaar Number <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="aadhaarNumber"
+                        maxLength={12}
+                        value={formData.aadhaarNumber}
+                        onChange={handleInputChange}
+                        placeholder="12-digit Aadhaar No."
+                        className={inputClass(errors.aadhaarNumber)}
+                      />
+                      {errors.aadhaarNumber && <p className="text-red-400 text-xs mt-1.5">{errors.aadhaarNumber}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        PAN Number <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="panNumber"
+                        maxLength={10}
+                        value={formData.panNumber}
+                        onChange={handleInputChange}
+                        placeholder="e.g. ABCDE1234F"
+                        className={inputClass(errors.panNumber)}
+                      />
+                      {errors.panNumber && <p className="text-red-400 text-xs mt-1.5">{errors.panNumber}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        UAN Number <span className="text-brand-textMuted text-[10px]">(Optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="uanNumber"
+                        maxLength={12}
+                        value={formData.uanNumber}
+                        onChange={handleInputChange}
+                        placeholder="12-digit UAN (if any)"
+                        className={inputClass(errors.uanNumber)}
+                      />
+                      {errors.uanNumber && <p className="text-red-400 text-xs mt-1.5">{errors.uanNumber}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Section 4: Bank Account Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Bank Account Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Bank Account Holder Name <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="bankAccountHolderName"
+                        value={formData.bankAccountHolderName}
+                        onChange={handleInputChange}
+                        placeholder="Name as per bank passbook"
+                        className={inputClass(errors.bankAccountHolderName)}
+                      />
+                      {errors.bankAccountHolderName && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.bankAccountHolderName}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Bank Name <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="bankName"
+                        value={formData.bankName}
+                        onChange={handleInputChange}
+                        placeholder="e.g. State Bank of India"
+                        className={inputClass(errors.bankName)}
+                      />
+                      {errors.bankName && <p className="text-red-400 text-xs mt-1.5">{errors.bankName}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Account Number <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="accountNumber"
+                        maxLength={18}
+                        value={formData.accountNumber}
+                        onChange={handleInputChange}
+                        placeholder="Enter bank account number"
+                        className={inputClass(errors.accountNumber)}
+                      />
+                      {errors.accountNumber && <p className="text-red-400 text-xs mt-1.5">{errors.accountNumber}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        IFSC Code <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="ifscCode"
+                        maxLength={11}
+                        value={formData.ifscCode}
+                        onChange={handleInputChange}
+                        placeholder="e.g. SBIN0001234"
+                        className={inputClass(errors.ifscCode)}
+                      />
+                      {errors.ifscCode && <p className="text-red-400 text-xs mt-1.5">{errors.ifscCode}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Section 5: Document Uploads */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Document Uploads
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <FileUploadBox
+                      id="photoUpload"
+                      label="Passport Size Photo (Up to 2MB)"
+                      accept="image/*"
+                      hint="Accepted formats: JPG, PNG, WEBP"
+                      file={files.photo}
+                      error={errors.photo}
+                      icon={ImageIcon}
+                      onChange={handleFileChange('photo', 2)}
+                      onRemove={() => setFiles((prev) => ({ ...prev, photo: null }))}
+                    />
+
+                    <FileUploadBox
+                      id="signatureUpload"
+                      label="Upload Signature (Up to 2MB)"
+                      accept="image/*"
+                      hint="Accepted formats: JPG, PNG, WEBP"
+                      file={files.signature}
+                      error={errors.signature}
+                      icon={PenTool}
+                      onChange={handleFileChange('signature', 2)}
+                      onRemove={() => setFiles((prev) => ({ ...prev, signature: null }))}
+                    />
+                  </div>
+
+                  <FileUploadBox
+                    id="resumeUpload"
+                    label="Upload Resume (PDF, DOC, DOCX up to 5MB)"
+                    accept=".pdf,.doc,.docx"
+                    hint="Accepted formats: PDF, DOC, DOCX"
+                    file={files.resume}
+                    error={errors.resume}
+                    icon={FileText}
+                    onChange={handleFileChange('resume', 5)}
+                    onRemove={() => setFiles((prev) => ({ ...prev, resume: null }))}
                   />
-                  {errors.location && (
-                    <p className="text-red-400 text-xs mt-1.5">{errors.location}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                    Upload Resume (PDF, DOC, DOCX up to 5MB) <span className="text-brand-cyan">*</span>
-                  </label>
-
-                  <div className="relative border-2 border-dashed border-brand-border/70 hover:border-brand-cyan/70 rounded-xl p-6 text-center transition-colors bg-brand-bgSecondary/50">
-                    <input
-                      type="file"
-                      id="resumeUpload"
-                      accept=".pdf,.doc,.docx"
-                      onChange={handleFileChange}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-
-                    {resumeFile ? (
-                      <div className="flex items-center justify-center gap-3">
-                        <FileText className="w-6 h-6 text-brand-cyan" />
-                        <span className="text-sm font-semibold text-white">{resumeFile.name}</span>
-                        <span className="text-xs text-brand-textMuted">
-                          ({(resumeFile.size / 1024 / 1024).toFixed(2)} MB)
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setResumeFile(null);
-                          }}
-                          className="p-1 hover:text-red-400 text-brand-textMuted"
-                          title="Remove file"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center justify-center gap-2">
-                        <Upload className="w-8 h-8 text-brand-cyan/80" />
-                        <p className="text-sm font-semibold text-white">
-                          Click to browse or drag and drop your file here
-                        </p>
-                        <p className="text-xs text-brand-textMuted">
-                          Accepted formats: PDF, DOC, DOCX
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  {errors.resume && (
-                    <p className="text-red-400 text-xs mt-1.5">{errors.resume}</p>
-                  )}
                 </div>
 
                 <div className="pt-2">
