@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
 import { COMPANY_CONFIG } from '../config/company';
-import { ArrowUp, Phone, Mail, MapPin, Linkedin, Twitter, Facebook, Instagram, X, Lock } from 'lucide-react';
+import { ArrowUp, Phone, Mail, MapPin, Youtube, Facebook, Instagram, X, Lock } from 'lucide-react';
 
 export const Footer = () => {
   const [legalModal, setLegalModal] = useState(null);
@@ -41,22 +41,13 @@ export const Footer = () => {
               {/* Social Media Links */}
               <div className="flex items-center gap-3 pt-2">
                 <a
-                  href={COMPANY_CONFIG.contact.socialLinks.linkedin}
+                  href={COMPANY_CONFIG.contact.socialLinks.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2.5 rounded-lg bg-brand-card hover:bg-brand-electric text-brand-textMuted hover:text-white border border-brand-border/50 hover:border-transparent transition-all"
-                  aria-label="LinkedIn"
+                  aria-label="YouTube"
                 >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-                <a
-                  href={COMPANY_CONFIG.contact.socialLinks.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg bg-brand-card hover:bg-brand-electric text-brand-textMuted hover:text-white border border-brand-border/50 hover:border-transparent transition-all"
-                  aria-label="Twitter / X"
-                >
-                  <Twitter className="w-4 h-4" />
+                  <Youtube className="w-4 h-4" />
                 </a>
                 <a
                   href={COMPANY_CONFIG.contact.socialLinks.facebook}

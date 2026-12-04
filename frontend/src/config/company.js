@@ -144,10 +144,9 @@ export const DEFAULT_COMPANY_CONFIG = {
     workingHours: "24/7 Operations Command & Client Support",
     officeHours: "Monday – Saturday: 9:00 AM – 6:30 PM",
     socialLinks: {
-      linkedin: "https://linkedin.com/company/trivanta-impex",
-      twitter: "https://twitter.com/trivantaimpex",
+      youtube: "https://youtube.com/@trivantaimpex?si=l69UV01YOPrLpEet",
       facebook: "https://facebook.com/trivantaimpex",
-      instagram: "https://instagram.com/trivantaimpex"
+      instagram: "https://www.instagram.com/trivanta.impex?dmpr=MXFxeDE0OXFhYTg3aQ=="
     }
   },
 

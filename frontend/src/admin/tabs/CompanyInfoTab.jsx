@@ -26,8 +26,7 @@ export const CompanyInfoTab = () => {
       regionalOffice: config.contact?.regionalOffice || '',
       registeredOffice: config.contact?.registeredOffice || '',
       socialLinks: {
-        linkedin: config.contact?.socialLinks?.linkedin || '',
-        twitter: config.contact?.socialLinks?.twitter || '',
+        youtube: config.contact?.socialLinks?.youtube || '',
         facebook: config.contact?.socialLinks?.facebook || '',
         instagram: config.contact?.socialLinks?.instagram || ''
       }
@@ -346,24 +345,12 @@ export const CompanyInfoTab = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-2">
-              LinkedIn Page URL
+              YouTube Channel URL
             </label>
             <input
               type="url"
-              value={formData.contact.socialLinks.linkedin}
-              onChange={(e) => handleSocialChange('linkedin', e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-2">
-              Twitter / X URL
-            </label>
-            <input
-              type="url"
-              value={formData.contact.socialLinks.twitter}
-              onChange={(e) => handleSocialChange('twitter', e.target.value)}
+              value={formData.contact.socialLinks.youtube}
+              onChange={(e) => handleSocialChange('youtube', e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none"
             />
           </div>
