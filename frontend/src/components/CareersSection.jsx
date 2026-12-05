@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useCompanyConfig } from '../context/ConfigContext';
 import { uploadCandidateAssetToCloudinary } from '../utils/cloudinaryUpload';
-import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, FileText, Image as ImageIcon, PenTool, X } from 'lucide-react';
+import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, Image as ImageIcon, PenTool, Camera, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const INITIAL_FORM_DATA = {
@@ -11,6 +11,8 @@ const INITIAL_FORM_DATA = {
   motherName: '',
   gender: '',
   maritalStatus: '',
+  wifeName: '',
+  wifeDob: '',
   phone: '',
   email: '',
   address: '',
@@ -19,6 +21,7 @@ const INITIAL_FORM_DATA = {
   aadhaarNumber: '',
   panNumber: '',
   uanNumber: '',
+  esicNumber: '',
   bankAccountHolderName: '',
   bankName: '',
   accountNumber: '',
@@ -71,7 +74,138 @@ const compressImageToDataUrl = (file, maxDimension = 280, quality = 0.7) =>
     reader.readAsDataURL(file);
   });
 
-const FileUploadBox = ({ id, label, accept, hint, file, error, icon: Icon, required = true, onChange, onRemove }) => (
+const CameraCaptureModal = ({ isOpen, title, facingMode = 'user', onCapture, onClose }) => {
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [cameraError, setCameraError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let cancelled = false;
+    setCameraError('');
+
+    const startCamera = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setCameraError('Camera is not supported in this browser. Please upload from device storage.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode },
+          audio: false,
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (err) {
+        setCameraError('Unable to access camera. Please allow camera permission or upload from device storage.');
+      }
+    };
+
+    startCamera();
+
+    return () => {
+      cancelled = true;
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+      }
+    };
+  }, [isOpen, facingMode]);
+
+  if (!isOpen) return null;
+
+  const handleCapture = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        const capturedFile = new File([blob], `camera_capture_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        onCapture(capturedFile);
+        onClose();
+      },
+      'image/jpeg',
+      0.85
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-[#0A1E2E] border border-brand-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <Camera className="w-4 h-4 text-brand-cyan" />
+            <span>{title}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-lg bg-[#040E1B] text-brand-textMuted hover:text-white border border-white/10"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {cameraError ? (
+          <div className="p-4 rounded-xl bg-red-900/30 border border-red-500/40 text-red-200 text-xs">
+            {cameraError}
+          </div>
+        ) : (
+          <div className="rounded-xl overflow-hidden bg-black border border-brand-border/60 aspect-video flex items-center justify-center">
+            <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-brand-textMuted bg-[#040E1B] border border-white/10 hover:text-white"
+          >
+            Cancel
+          </button>
+          {!cameraError && (
+            <button
+              type="button"
+              onClick={handleCapture}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-electric to-brand-cyan shadow-glow-sm"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>Capture Photo</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const FileUploadBox = ({
+  id,
+  label,
+  accept,
+  hint,
+  file,
+  error,
+  icon: Icon,
+  required = true,
+  allowCamera = false,
+  onOpenCamera,
+  onChange,
+  onRemove
+}) => (
   <div>
     <label htmlFor={id} className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
       {label} {required && <span className="text-brand-cyan">*</span>}
@@ -113,12 +247,41 @@ const FileUploadBox = ({ id, label, accept, hint, file, error, icon: Icon, requi
         <div className="flex flex-col items-center justify-center gap-1.5">
           <Upload className="w-7 h-7 text-brand-cyan/80" />
           <p className="text-sm font-semibold text-white">
-            Click to browse or drag and drop
+            Click to browse device storage or drag and drop
           </p>
           <p className="text-xs text-brand-textMuted">{hint}</p>
         </div>
       )}
     </div>
+
+    {allowCamera && (
+      <div className="mt-2.5 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onOpenCamera}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-card hover:bg-brand-electric/20 border border-brand-cyan/40 text-brand-cyan text-xs font-semibold transition-colors"
+        >
+          <Camera className="w-3.5 h-3.5" />
+          <span>Take Photo with Camera</span>
+        </button>
+        <label
+          htmlFor={`${id}-mobile-cam`}
+          className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-card border border-brand-border text-white/80 text-xs font-semibold cursor-pointer"
+        >
+          <Camera className="w-3.5 h-3.5 text-brand-cyan" />
+          <span>Phone Camera</span>
+          <input
+            id={`${id}-mobile-cam`}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={onChange}
+            className="hidden"
+          />
+        </label>
+      </div>
+    )}
+
     {error && <p className="text-red-400 text-xs mt-1.5">{error}</p>}
   </div>
 );
@@ -127,6 +290,7 @@ export const CareersSection = () => {
   const { addApplication } = useCompanyConfig();
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [files, setFiles] = useState({ photo: null, signature: null });
+  const [cameraTarget, setCameraTarget] = useState(null);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -137,13 +301,30 @@ export const CareersSection = () => {
 
     if (name === 'panNumber' || name === 'ifscCode') {
       value = value.toUpperCase();
-    } else if (name === 'aadhaarNumber' || name === 'uanNumber' || name === 'accountNumber') {
+    } else if (
+      name === 'aadhaarNumber' ||
+      name === 'uanNumber' ||
+      name === 'esicNumber' ||
+      name === 'accountNumber'
+    ) {
       value = value.replace(/\D/g, '');
     }
 
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
+    setFormData((prev) => {
+      const updated = { ...prev, [name]: value };
+      if (name === 'maritalStatus' && value !== 'Married') {
+        updated.wifeName = '';
+        updated.wifeDob = '';
+      }
+      return updated;
+    });
+
+    if (errors[name] || (name === 'maritalStatus' && value !== 'Married')) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: '',
+        ...(name === 'maritalStatus' && value !== 'Married' ? { wifeName: '', wifeDob: '' } : {}),
+      }));
     }
   };
 
@@ -167,6 +348,11 @@ export const CareersSection = () => {
     if (!formData.motherName.trim()) newErrors.motherName = "Mother's Name is required";
     if (!formData.gender) newErrors.gender = 'Gender is required';
     if (!formData.maritalStatus) newErrors.maritalStatus = 'Marital Status is required';
+
+    if (formData.maritalStatus === 'Married') {
+      if (!formData.wifeName.trim()) newErrors.wifeName = "Wife's Name is required";
+      if (!formData.wifeDob) newErrors.wifeDob = "Wife's Date of Birth is required";
+    }
 
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
@@ -199,6 +385,10 @@ export const CareersSection = () => {
       newErrors.uanNumber = 'UAN must be 12 digits';
     }
 
+    if (formData.esicNumber && !/^\d{10,17}$/.test(formData.esicNumber)) {
+      newErrors.esicNumber = 'ESIC number must be 10 to 17 digits';
+    }
+
     if (!formData.bankAccountHolderName.trim()) {
       newErrors.bankAccountHolderName = 'Account holder name is required';
     }
@@ -216,8 +406,8 @@ export const CareersSection = () => {
       newErrors.ifscCode = 'Enter a valid 11-character IFSC code (e.g. SBIN0001234)';
     }
 
-    if (!files.photo) newErrors.photo = 'Please upload your passport size photo';
-    if (!files.signature) newErrors.signature = 'Please upload your signature';
+    if (!files.photo) newErrors.photo = 'Please upload or capture your passport size photo';
+    if (!files.signature) newErrors.signature = 'Please upload or capture your signature';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -432,6 +622,39 @@ export const CareersSection = () => {
                     </div>
                   </div>
 
+                  {formData.maritalStatus === 'Married' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-xl bg-brand-card/50 border border-brand-cyan/30">
+                      <div>
+                        <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                          Wife Name <span className="text-brand-cyan">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="wifeName"
+                          value={formData.wifeName}
+                          onChange={handleInputChange}
+                          placeholder="Enter wife's full name"
+                          className={inputClass(errors.wifeName)}
+                        />
+                        {errors.wifeName && <p className="text-red-400 text-xs mt-1.5">{errors.wifeName}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                          Wife Date of Birth <span className="text-brand-cyan">*</span>
+                        </label>
+                        <input
+                          type="date"
+                          name="wifeDob"
+                          value={formData.wifeDob}
+                          onChange={handleInputChange}
+                          className={inputClass(errors.wifeDob)}
+                        />
+                        {errors.wifeDob && <p className="text-red-400 text-xs mt-1.5">{errors.wifeDob}</p>}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
                       <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
@@ -532,7 +755,7 @@ export const CareersSection = () => {
                     </h3>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div>
                       <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
                         Aadhaar Number <span className="text-brand-cyan">*</span>
@@ -579,6 +802,22 @@ export const CareersSection = () => {
                         className={inputClass(errors.uanNumber)}
                       />
                       {errors.uanNumber && <p className="text-red-400 text-xs mt-1.5">{errors.uanNumber}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        ESIC Number <span className="text-brand-textMuted text-[10px]">(Optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="esicNumber"
+                        maxLength={17}
+                        value={formData.esicNumber}
+                        onChange={handleInputChange}
+                        placeholder="ESIC No. (if any)"
+                        className={inputClass(errors.esicNumber)}
+                      />
+                      {errors.esicNumber && <p className="text-red-400 text-xs mt-1.5">{errors.esicNumber}</p>}
                     </div>
                   </div>
                 </div>
@@ -675,6 +914,8 @@ export const CareersSection = () => {
                       file={files.photo}
                       error={errors.photo}
                       icon={ImageIcon}
+                      allowCamera
+                      onOpenCamera={() => setCameraTarget('photo')}
                       onChange={handleFileChange('photo', 2)}
                       onRemove={() => setFiles((prev) => ({ ...prev, photo: null }))}
                     />
@@ -687,6 +928,8 @@ export const CareersSection = () => {
                       file={files.signature}
                       error={errors.signature}
                       icon={PenTool}
+                      allowCamera
+                      onOpenCamera={() => setCameraTarget('signature')}
                       onChange={handleFileChange('signature', 2)}
                       onRemove={() => setFiles((prev) => ({ ...prev, signature: null }))}
                     />
@@ -723,6 +966,18 @@ export const CareersSection = () => {
         </div>
 
       </div>
+
+      <CameraCaptureModal
+        isOpen={Boolean(cameraTarget)}
+        title={cameraTarget === 'signature' ? 'Capture Signature' : 'Capture Passport Size Photo'}
+        facingMode={cameraTarget === 'signature' ? 'environment' : 'user'}
+        onCapture={(capturedFile) => {
+          if (!cameraTarget) return;
+          setFiles((prev) => ({ ...prev, [cameraTarget]: capturedFile }));
+          setErrors((prev) => ({ ...prev, [cameraTarget]: '' }));
+        }}
+        onClose={() => setCameraTarget(null)}
+      />
     </section>
   );
 };

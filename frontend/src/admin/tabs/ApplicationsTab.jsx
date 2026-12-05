@@ -15,6 +15,8 @@ const buildExcelRows = (list) =>
     "Mother's Name": a.motherName || '',
     'Gender': a.gender || '',
     'Marital Status': a.maritalStatus || '',
+    'Wife Name': a.wifeName || '',
+    'Wife DOB': a.wifeDob || '',
     'Phone Number': String(a.phone || ''),
     'Email Address': a.email || '',
     'Residential Address': a.address || '',
@@ -23,6 +25,7 @@ const buildExcelRows = (list) =>
     'Aadhaar Number': String(a.aadhaarNumber || ''),
     'PAN Number': a.panNumber || '',
     'UAN Number': String(a.uanNumber || ''),
+    'ESIC Number': String(a.esicNumber || ''),
     'Bank Account Holder Name': a.bankAccountHolderName || '',
     'Bank Name': a.bankName || '',
     'Account Number': String(a.accountNumber || ''),
@@ -75,18 +78,18 @@ const downloadApplicationsPDF = (list) => {
     styles: { fontSize: 7, cellPadding: 2, overflow: 'linebreak' },
     headStyles: { fillColor: [10, 30, 46], textColor: [0, 212, 255], fontStyle: 'bold' },
     head: [[
-      'Name', 'DOB', 'Father / Mother', 'Gender / Marital', 'Phone / Email',
-      'Position & Location', 'Address', 'Aadhaar / PAN / UAN', 'Bank Details', 'Status'
+      'Name', 'DOB', 'Father / Mother', 'Gender / Marital / Wife', 'Phone / Email',
+      'Position & Location', 'Address', 'Aadhaar / PAN / UAN / ESIC', 'Bank Details', 'Status'
     ]],
     body: list.map((a) => [
       a.fullName || '—',
       a.dob || '—',
       `F: ${a.fatherName || '—'}\nM: ${a.motherName || '—'}`,
-      `${a.gender || '—'}\n${a.maritalStatus || '—'}`,
+      `${a.gender || '—'}\n${a.maritalStatus || '—'}${a.maritalStatus === 'Married' ? `\nWife: ${a.wifeName || '—'} (${a.wifeDob || '—'})` : ''}`,
       `${a.phone || '—'}\n${a.email || '—'}`,
       `${a.preferredPosition || '—'}\nLoc: ${a.location || '—'}`,
       a.address || '—',
-      `Aadhaar: ${a.aadhaarNumber || '—'}\nPAN: ${a.panNumber || '—'}\nUAN: ${a.uanNumber || '—'}`,
+      `Aadhaar: ${a.aadhaarNumber || '—'}\nPAN: ${a.panNumber || '—'}\nUAN: ${a.uanNumber || '—'}\nESIC: ${a.esicNumber || '—'}`,
       `${a.bankAccountHolderName || '—'}\n${a.bankName || '—'}\nA/C: ${a.accountNumber || '—'}\nIFSC: ${a.ifscCode || '—'}`,
       a.status || 'Under Review',
     ]),
@@ -126,6 +129,12 @@ const downloadSingleCandidatePDF = (app) => {
       ["Mother's Name", app.motherName || '—'],
       ['Gender', app.gender || '—'],
       ['Marital Status', app.maritalStatus || '—'],
+      ...(app.maritalStatus === 'Married'
+        ? [
+            ['Wife Name', app.wifeName || '—'],
+            ['Wife Date of Birth', app.wifeDob || '—'],
+          ]
+        : []),
       ['Phone Number', app.phone || '—'],
       ['Email Address', app.email || '—'],
       ['Residential Address', app.address || '—'],
@@ -134,6 +143,7 @@ const downloadSingleCandidatePDF = (app) => {
       ['Aadhaar Number', app.aadhaarNumber || '—'],
       ['PAN Number', app.panNumber || '—'],
       ['UAN Number', app.uanNumber || '—'],
+      ['ESIC Number', app.esicNumber || '—'],
       ['Bank Account Holder Name', app.bankAccountHolderName || '—'],
       ['Bank Name', app.bankName || '—'],
       ['Account Number', app.accountNumber || '—'],
@@ -434,6 +444,12 @@ export const ApplicationsTab = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div><span className="text-brand-textMuted">Date of Birth:</span> <span className="text-white font-semibold">{selectedApp.dob || '—'}</span></div>
               <div><span className="text-brand-textMuted">Gender / Marital:</span> <span className="text-white font-semibold">{[selectedApp.gender, selectedApp.maritalStatus].filter(Boolean).join(' / ') || '—'}</span></div>
+              {selectedApp.maritalStatus === 'Married' && (
+                <>
+                  <div><span className="text-brand-textMuted">Wife Name:</span> <span className="text-white font-semibold">{selectedApp.wifeName || '—'}</span></div>
+                  <div><span className="text-brand-textMuted">Wife DOB:</span> <span className="text-white font-semibold">{selectedApp.wifeDob || '—'}</span></div>
+                </>
+              )}
               <div><span className="text-brand-textMuted">Father&apos;s Name:</span> <span className="text-white font-semibold">{selectedApp.fatherName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Mother&apos;s Name:</span> <span className="text-white font-semibold">{selectedApp.motherName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Phone:</span> <span className="text-white font-semibold">{selectedApp.phone || '—'}</span></div>
@@ -442,6 +458,7 @@ export const ApplicationsTab = () => {
               <div><span className="text-brand-textMuted">Aadhaar:</span> <span className="text-white font-semibold">{selectedApp.aadhaarNumber || '—'}</span></div>
               <div><span className="text-brand-textMuted">PAN:</span> <span className="text-white font-semibold">{selectedApp.panNumber || '—'}</span></div>
               <div><span className="text-brand-textMuted">UAN:</span> <span className="text-white font-semibold">{selectedApp.uanNumber || '—'}</span></div>
+              <div><span className="text-brand-textMuted">ESIC:</span> <span className="text-white font-semibold">{selectedApp.esicNumber || '—'}</span></div>
               <div><span className="text-brand-textMuted">Account Holder:</span> <span className="text-white font-semibold">{selectedApp.bankAccountHolderName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Bank Name:</span> <span className="text-white font-semibold">{selectedApp.bankName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Account Number:</span> <span className="text-white font-semibold">{selectedApp.accountNumber || '—'}</span></div>
