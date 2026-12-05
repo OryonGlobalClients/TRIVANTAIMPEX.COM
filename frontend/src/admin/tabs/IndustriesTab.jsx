@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
 import { useCompanyConfig } from '../../context/ConfigContext';
-import { Building, Plus, Edit3, Trash2, Check, X, Shield, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { uploadAdminImageToCloudinary } from '../../utils/cloudinaryUpload';
+import { Building, Plus, Edit3, Trash2, Check, X, Shield, CheckCircle2, CloudUpload } from 'lucide-react';
 
 export const IndustriesTab = () => {
   const { config, updateConfig } = useCompanyConfig();
+  const { authHeaders } = useAuth();
   const [industries, setIndustries] = useState(config.industries ? JSON.parse(JSON.stringify(config.industries)) : []);
 
   const [savedMessage, setSavedMessage] = useState('');
   const [editingIndustry, setEditingIndustry] = useState(null);
   const [isNew, setIsNew] = useState(false);
   const [newFeature, setNewFeature] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const handleOpenEdit = (ind) => {
     setEditingIndustry(JSON.parse(JSON.stringify(ind)));
@@ -212,15 +217,45 @@ export const IndustriesTab = () => {
 
               <div>
                 <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-                  Image URL / Asset Path
+                  Image URL / Upload to Cloudinary
                 </label>
-                <input
-                  type="text"
-                  value={editingIndustry.image}
-                  onChange={(e) => setEditingIndustry({ ...editingIndustry, image: e.target.value })}
-                  placeholder="/images/security-checkpoint-screening.jpg"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none"
-                />
+                <div className="flex flex-wrap sm:flex-nowrap gap-2 items-center">
+                  <input
+                    type="text"
+                    value={editingIndustry.image}
+                    onChange={(e) => setEditingIndustry({ ...editingIndustry, image: e.target.value })}
+                    placeholder="/images/security-checkpoint-screening.jpg"
+                    className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none"
+                  />
+                  <label className="px-3 py-2.5 rounded-xl bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/40 text-brand-cyan text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <CloudUpload className="w-3.5 h-3.5" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Cloudinary'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingImage}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        setUploadError('');
+                        setUploadingImage(true);
+                        try {
+                          const url = await uploadAdminImageToCloudinary(file, authHeaders, 'industries');
+                          setEditingIndustry((prev) => ({ ...prev, image: url }));
+                        } catch (err) {
+                          setUploadError(err.message);
+                        } finally {
+                          setUploadingImage(false);
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {uploadError && (
+                  <p className="text-[11px] text-red-400 mt-1">{uploadError}</p>
+                )}
               </div>
 
               <div>

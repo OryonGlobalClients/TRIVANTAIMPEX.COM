@@ -72,7 +72,7 @@ function AppContent() {
         <div className="sticky top-0 z-[60] bg-gradient-to-r from-[#0052A3] via-[#0070E0] to-[#00A8FF] text-white px-4 py-1.5 text-xs font-semibold flex items-center justify-between shadow-md">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Admin Mode Active: Logged in as <strong className="font-bold">{adminUser?.username || 'trivantaimpex'}</strong></span>
+            <span>Admin Mode Active: Logged in as <strong className="font-bold">{adminUser?.username || 'trivanta'}</strong></span>
           </div>
           <div className="flex items-center gap-3">
             <Link

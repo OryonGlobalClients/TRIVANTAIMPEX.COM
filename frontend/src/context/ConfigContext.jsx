@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { DEFAULT_COMPANY_CONFIG, COMPANY_CONFIG } from '../config/company';
+import { API_BASE_URL } from '../config/api';
 
 const ConfigContext = createContext(null);
 
 const CONFIG_STORAGE_KEY = 'TRIVANTA_CUSTOM_CONFIG';
 const INQUIRIES_STORAGE_KEY = 'trivanta_inquiries';
 const APPLICATIONS_STORAGE_KEY = 'trivanta_applications';
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
 
 const apiRequest = async (path, options = {}) => {
   const res = await fetch(`${API_BASE_URL}${path}`, {

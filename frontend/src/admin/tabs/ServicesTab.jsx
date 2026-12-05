@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useCompanyConfig } from '../../context/ConfigContext';
+import { useAuth } from '../../context/AuthContext';
+import { uploadAdminImageToCloudinary } from '../../utils/cloudinaryUpload';
 import {
   Shield,
   Building,
@@ -14,11 +16,13 @@ import {
   Sparkles,
   Image as ImageIcon,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  CloudUpload
 } from 'lucide-react';
 
 export const ServicesTab = () => {
   const { config, updateConfig } = useCompanyConfig();
+  const { authHeaders } = useAuth();
   const [services, setServices] = useState(config.services ? JSON.parse(JSON.stringify(config.services)) : []);
 
   const [activeCategory, setActiveCategory] = useState('all');
@@ -29,6 +33,8 @@ export const ServicesTab = () => {
   const [editingService, setEditingService] = useState(null);
   const [isNew, setIsNew] = useState(false);
   const [newScopeItem, setNewScopeItem] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const filteredServices = services.filter((s) => {
     const matchesCategory = activeCategory === 'all' || s.category === activeCategory;
@@ -386,27 +392,55 @@ export const ServicesTab = () => {
 
               <div>
                 <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-                  Image URL / Asset Path
+                  Image URL / Upload to Cloudinary
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap sm:flex-nowrap gap-2 items-center">
                   <input
                     type="text"
                     value={editingService.image}
                     onChange={(e) => setEditingService({ ...editingService, image: e.target.value })}
                     placeholder="/images/trivanta-security-team-lineup.jpg"
-                    className="flex-1 px-3.5 py-2 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
+                    className="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
                   />
+                  <label className="px-3 py-2 rounded-xl bg-brand-cyan/15 hover:bg-brand-cyan/25 border border-brand-cyan/40 text-brand-cyan text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <CloudUpload className="w-3.5 h-3.5" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Cloudinary'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingImage}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        setUploadError('');
+                        setUploadingImage(true);
+                        try {
+                          const url = await uploadAdminImageToCloudinary(file, authHeaders, 'services');
+                          setEditingService((prev) => ({ ...prev, image: url }));
+                        } catch (err) {
+                          setUploadError(err.message);
+                        } finally {
+                          setUploadingImage(false);
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </label>
                   {editingService.image && (
                     <img
                       src={editingService.image}
                       alt="Preview"
-                      className="w-10 h-10 object-cover rounded-lg border border-white/20"
+                      className="w-10 h-10 object-cover rounded-lg border border-white/20 flex-shrink-0"
                       onError={(e) => {
                         e.target.style.display = 'none';
                       }}
                     />
                   )}
                 </div>
+                {uploadError && (
+                  <p className="text-[11px] text-red-400 mt-1">{uploadError}</p>
+                )}
               </div>
 
               <div>

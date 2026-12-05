@@ -10,6 +10,7 @@ import { IndustriesTab } from './tabs/IndustriesTab';
 import { AboutPresenceTab } from './tabs/AboutPresenceTab';
 import { InquiriesTab } from './tabs/InquiriesTab';
 import { ApplicationsTab } from './tabs/ApplicationsTab';
+import { CloudinaryTab } from './tabs/CloudinaryTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import {
   LayoutDashboard,
@@ -26,7 +27,8 @@ import {
   X,
   User,
   Radio,
-  CheckCircle2
+  CheckCircle2,
+  Cloud
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -68,6 +70,7 @@ export const AdminPortal = () => {
     { id: 'about', label: 'About & Locations', icon: MapPin },
     { id: 'inquiries', label: 'Quotes & Inquiries', icon: FileText, badge: newInquiries > 0 ? `${newInquiries} new` : inquiries.length, alert: newInquiries > 0 },
     { id: 'applications', label: 'Career Applicants', icon: Briefcase, badge: newApps > 0 ? `${newApps} new` : applications.length, alert: newApps > 0 },
+    { id: 'cloudinary', label: 'Cloudinary Media', icon: Cloud },
     { id: 'settings', label: 'Backups & Settings', icon: Settings }
   ];
 
@@ -112,7 +115,7 @@ export const AdminPortal = () => {
               <User className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="font-bold text-white leading-none">{adminUser?.username || 'trivantaimpex'}</p>
+              <p className="font-bold text-white leading-none">{adminUser?.username || 'trivanta'}</p>
               <p className="text-[10px] text-brand-textMuted mt-0.5">Super Admin</p>
             </div>
           </div>
@@ -283,7 +286,8 @@ export const AdminPortal = () => {
           {activeTab === 'about' && <AboutPresenceTab />}
           {activeTab === 'inquiries' && <InquiriesTab />}
           {activeTab === 'applications' && <ApplicationsTab />}
-          {activeTab === 'settings' && <SettingsTab />}
+          {activeTab === 'cloudinary' && <CloudinaryTab />}
+          {activeTab === 'settings' && <SettingsTab setActiveTab={setActiveTab} />}
         </main>
       </div>
     </div>

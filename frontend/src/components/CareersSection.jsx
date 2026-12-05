@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCompanyConfig } from '../context/ConfigContext';
-import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, Image as ImageIcon, PenTool, X } from 'lucide-react';
+import { uploadCandidateAssetToCloudinary } from '../utils/cloudinaryUpload';
+import { Briefcase, Send, CheckCircle2, Upload, AlertCircle, FileText, Image as ImageIcon, PenTool, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 const INITIAL_FORM_DATA = {
@@ -233,12 +234,18 @@ export const CareersSection = () => {
         compressImageToDataUrl(files.photo),
         compressImageToDataUrl(files.signature)
       ]);
+
+      const [cloudPhotoUrl, cloudSignatureUrl] = await Promise.all([
+        uploadCandidateAssetToCloudinary(photoDataUrl, 'photo'),
+        uploadCandidateAssetToCloudinary(signatureDataUrl, 'signature')
+      ]);
+
       await addApplication({
         ...formData,
         photoFileName: files.photo?.name || '',
         signatureFileName: files.signature?.name || '',
-        photoDataUrl,
-        signatureDataUrl
+        photoDataUrl: cloudPhotoUrl || photoDataUrl,
+        signatureDataUrl: cloudSignatureUrl || signatureDataUrl
       });
 
       setSubmitSuccess(true);

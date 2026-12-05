@@ -7,21 +7,23 @@ import {
   Upload,
   RotateCcw,
   Shield,
-  KeyRound,
   Check,
   AlertCircle,
   AlertTriangle,
-  FileJson
+  Cloud,
+  ArrowRight
 } from 'lucide-react';
 
-export const SettingsTab = () => {
-  const { changePassword, resetPasswordToDefault } = useAuth();
+export const SettingsTab = ({ setActiveTab }) => {
+  const { adminUser, updateCredentials, resetPasswordToDefault } = useAuth();
   const { exportConfigJSON, importConfigJSON, resetConfig } = useCompanyConfig();
 
-  // Password State
+  // Credentials State
+  const [newUsername, setNewUsername] = useState(adminUser?.username || 'trivanta');
   const [currPass, setCurrPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
+  const [pwdSaving, setPwdSaving] = useState(false);
   const [pwdMessage, setPwdMessage] = useState({ text: '', type: '' });
 
   // Backup / Import State
@@ -29,23 +31,32 @@ export const SettingsTab = () => {
   const [importMessage, setImportMessage] = useState({ text: '', type: '' });
   const [resetModalOpen, setResetModalOpen] = useState(false);
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     setPwdMessage({ text: '', type: '' });
 
-    if (newPass !== confirmPass) {
+    if (newPass && newPass !== confirmPass) {
       setPwdMessage({ text: 'New passwords do not match.', type: 'error' });
       return;
     }
 
-    const res = changePassword(currPass, newPass);
-    if (res.success) {
-      setPwdMessage({ text: res.message || 'Password changed successfully.', type: 'success' });
-      setCurrPass('');
-      setNewPass('');
-      setConfirmPass('');
-    } else {
-      setPwdMessage({ text: res.error || 'Failed to update password.', type: 'error' });
+    setPwdSaving(true);
+    try {
+      const res = await updateCredentials(
+        currPass,
+        newUsername.trim() !== (adminUser?.username || '') ? newUsername.trim() : '',
+        newPass
+      );
+      if (res.success) {
+        setPwdMessage({ text: res.message || 'Credentials saved to MongoDB.', type: 'success' });
+        setCurrPass('');
+        setNewPass('');
+        setConfirmPass('');
+      } else {
+        setPwdMessage({ text: res.error || 'Failed to update credentials.', type: 'error' });
+      }
+    } finally {
+      setPwdSaving(false);
     }
   };
 
@@ -105,11 +116,16 @@ export const SettingsTab = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Security & Password Card */}
         <div className="p-6 sm:p-8 rounded-3xl bg-[#0A1E2E]/60 border border-brand-border/60 space-y-6">
-          <div className="flex items-center gap-2 pb-3 border-b border-white/10">
-            <Lock className="w-4 h-4 text-brand-cyan" />
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Change Admin Password
-            </h3>
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 text-brand-cyan" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Admin Login ID &amp; Password (MongoDB)
+              </h3>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-cyan/15 text-brand-cyan border border-brand-cyan/30">
+              DB SYNCED
+            </span>
           </div>
 
           {pwdMessage.text && (
@@ -132,7 +148,21 @@ export const SettingsTab = () => {
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-                Current Password
+                Admin Login ID
+              </label>
+              <input
+                type="text"
+                value={newUsername}
+                onChange={(e) => setNewUsername(e.target.value)}
+                required
+                placeholder="trivanta"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
+                Current Password *
               </label>
               <input
                 type="password"
@@ -146,14 +176,13 @@ export const SettingsTab = () => {
 
             <div>
               <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-                New Password (Min 6 characters)
+                New Password (Optional if changing ID only)
               </label>
               <input
                 type="password"
                 value={newPass}
                 onChange={(e) => setNewPass(e.target.value)}
-                required
-                placeholder="Enter new strong password"
+                placeholder="Enter new password (min 6 characters)"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
               />
             </div>
@@ -166,29 +195,34 @@ export const SettingsTab = () => {
                 type="password"
                 value={confirmPass}
                 onChange={(e) => setConfirmPass(e.target.value)}
-                required
                 placeholder="Re-type new password"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
               />
             </div>
 
-            <div className="pt-2 flex items-center justify-between">
+            <div className="pt-2 flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  const res = resetPasswordToDefault();
-                  setPwdMessage({ text: res.message, type: 'success' });
+                onClick={async () => {
+                  const res = await resetPasswordToDefault();
+                  if (res.success) {
+                    setNewUsername('trivanta');
+                    setPwdMessage({ text: res.message, type: 'success' });
+                  } else {
+                    setPwdMessage({ text: res.error, type: 'error' });
+                  }
                 }}
                 className="text-[11px] text-brand-textMuted hover:text-brand-cyan underline"
               >
-                Reset to default password
+                Reset to default (trivanta / trivanta@2026)
               </button>
 
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-electric to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all"
+                disabled={pwdSaving}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-electric to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow disabled:opacity-50 transition-all"
               >
-                Update Password
+                {pwdSaving ? 'Saving to DB...' : 'Save Credentials'}
               </button>
             </div>
           </form>
@@ -268,6 +302,32 @@ export const SettingsTab = () => {
           </form>
         </div>
       </div>
+
+      {/* Cloudinary Connect Callout */}
+      {setActiveTab && (
+        <div className="p-6 rounded-3xl bg-gradient-to-r from-[#07243E] to-[#0A1E2E] border border-brand-cyan/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-brand-cyan/15 border border-brand-cyan/30 flex items-center justify-center text-brand-cyan flex-shrink-0">
+              <Cloud className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Cloudinary Account &amp; CDN Media Hosting</h3>
+              <p className="text-xs text-brand-textMuted mt-0.5">
+                Connect your Cloud Name, API Key, and API Secret to upload and host images directly in Cloudinary.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('cloudinary')}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-electric to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all flex-shrink-0 cursor-pointer"
+          >
+            <span>Open Cloudinary Connect</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Danger Zone: Factory Reset */}
       <div className="p-6 sm:p-8 rounded-3xl bg-red-950/20 border border-red-500/40 space-y-4">

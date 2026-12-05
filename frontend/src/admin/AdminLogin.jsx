@@ -13,20 +13,21 @@ export const AdminLogin = () => {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      const res = login(username, password);
+    try {
+      const res = await login(username, password);
       if (res.success) {
         navigate('/admin');
       } else {
         setError(res.error || 'Authentication failed. Please verify credentials.');
       }
+    } finally {
       setIsSubmitting(false);
-    }, 400);
+    }
   };
 
   return (
