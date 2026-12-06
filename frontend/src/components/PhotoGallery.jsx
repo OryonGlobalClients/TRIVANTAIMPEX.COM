@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { X, ZoomIn, ChevronLeft, ChevronRight, Camera, Sparkles, Shield, Flame, Car, Building2, GraduationCap } from 'lucide-react';
 
-const galleryItems = [
+export const DEFAULT_GALLERY_ITEMS = [
   {
     id: 1,
     src: '/images/trivanta-security-team-lineup.jpg',
@@ -190,8 +191,14 @@ const categoryBadgeStyles = {
 };
 
 export const PhotoGallery = () => {
+  const { config } = useCompanyConfig();
   const [activeCategory, setActiveCategory] = useState('all');
   const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  const galleryItems =
+    Array.isArray(config?.galleryItems) && config.galleryItems.length > 0
+      ? config.galleryItems
+      : DEFAULT_GALLERY_ITEMS;
 
   const filteredItems = activeCategory === 'all'
     ? galleryItems
