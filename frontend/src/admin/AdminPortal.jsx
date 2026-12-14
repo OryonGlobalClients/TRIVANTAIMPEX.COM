@@ -9,6 +9,7 @@ import { IndustriesTab } from './tabs/IndustriesTab';
 import { AboutPresenceTab } from './tabs/AboutPresenceTab';
 import { InquiriesTab } from './tabs/InquiriesTab';
 import { ApplicationsTab } from './tabs/ApplicationsTab';
+import { GalleryTab } from './tabs/GalleryTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import {
   LayoutDashboard,
@@ -24,7 +25,8 @@ import {
   X,
   User,
   Radio,
-  CheckCircle2
+  CheckCircle2,
+  Image as ImageIcon
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -65,6 +67,7 @@ export const AdminPortal = () => {
     { id: 'about', label: 'About & Locations', icon: MapPin },
     { id: 'inquiries', label: 'Quotes & Inquiries', icon: FileText, badge: newInquiries > 0 ? `${newInquiries} new` : inquiries.length, alert: newInquiries > 0 },
     { id: 'applications', label: 'Career Applicants', icon: Briefcase, badge: newApps > 0 ? `${newApps} new` : applications.length, alert: newApps > 0 },
+    { id: 'gallery', label: 'Gallery Photos', icon: ImageIcon },
     { id: 'settings', label: 'Backups & Settings', icon: Settings }
   ];
 
@@ -279,6 +282,7 @@ export const AdminPortal = () => {
           {activeTab === 'about' && <AboutPresenceTab />}
           {activeTab === 'inquiries' && <InquiriesTab />}
           {activeTab === 'applications' && <ApplicationsTab />}
+          {activeTab === 'gallery' && <GalleryTab />}
           {activeTab === 'settings' && <SettingsTab setActiveTab={setActiveTab} />}
         </main>
       </div>
