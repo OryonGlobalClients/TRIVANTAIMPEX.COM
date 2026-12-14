@@ -222,16 +222,6 @@ export const DashboardTab = ({ setActiveTab }) => {
 
           <button
             type="button"
-            onClick={() => setActiveTab('hero')}
-            className="p-4 rounded-xl bg-[#040E1B] border border-brand-border/60 hover:border-brand-cyan/60 text-center transition-all hover:-translate-y-0.5"
-          >
-            <Sparkles className="w-5 h-5 text-brand-cyan mx-auto mb-2" />
-            <p className="text-xs font-bold text-white">Hero &amp; Home</p>
-            <p className="text-[10px] text-brand-textMuted mt-0.5">Headlines &amp; Banners</p>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setActiveTab('services')}
             className="p-4 rounded-xl bg-[#040E1B] border border-brand-border/60 hover:border-brand-cyan/60 text-center transition-all hover:-translate-y-0.5"
           >

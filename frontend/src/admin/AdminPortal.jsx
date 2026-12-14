@@ -4,18 +4,15 @@ import { useCompanyConfig } from '../context/ConfigContext';
 import { AdminLogin } from './AdminLogin';
 import { DashboardTab } from './tabs/DashboardTab';
 import { CompanyInfoTab } from './tabs/CompanyInfoTab';
-import { HeroHomeTab } from './tabs/HeroHomeTab';
 import { ServicesTab } from './tabs/ServicesTab';
 import { IndustriesTab } from './tabs/IndustriesTab';
 import { AboutPresenceTab } from './tabs/AboutPresenceTab';
 import { InquiriesTab } from './tabs/InquiriesTab';
 import { ApplicationsTab } from './tabs/ApplicationsTab';
-import { CloudinaryTab } from './tabs/CloudinaryTab';
 import { SettingsTab } from './tabs/SettingsTab';
 import {
   LayoutDashboard,
   Building,
-  Sparkles,
   Shield,
   FileText,
   Briefcase,
@@ -27,8 +24,7 @@ import {
   X,
   User,
   Radio,
-  CheckCircle2,
-  Cloud
+  CheckCircle2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -64,13 +60,11 @@ export const AdminPortal = () => {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'company', label: 'Company & Contact', icon: Building },
-    { id: 'hero', label: 'Hero & Home', icon: Sparkles },
     { id: 'services', label: 'Services Matrix CMS', icon: Shield, badge: config.services?.length || 18 },
     { id: 'industries', label: 'Specialized Sectors', icon: Building, badge: config.industries?.length || 8 },
     { id: 'about', label: 'About & Locations', icon: MapPin },
     { id: 'inquiries', label: 'Quotes & Inquiries', icon: FileText, badge: newInquiries > 0 ? `${newInquiries} new` : inquiries.length, alert: newInquiries > 0 },
     { id: 'applications', label: 'Career Applicants', icon: Briefcase, badge: newApps > 0 ? `${newApps} new` : applications.length, alert: newApps > 0 },
-    { id: 'cloudinary', label: 'Cloudinary Media', icon: Cloud },
     { id: 'settings', label: 'Backups & Settings', icon: Settings }
   ];
 
@@ -280,13 +274,11 @@ export const AdminPortal = () => {
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
           {activeTab === 'dashboard' && <DashboardTab setActiveTab={setActiveTab} />}
           {activeTab === 'company' && <CompanyInfoTab />}
-          {activeTab === 'hero' && <HeroHomeTab />}
           {activeTab === 'services' && <ServicesTab />}
           {activeTab === 'industries' && <IndustriesTab />}
           {activeTab === 'about' && <AboutPresenceTab />}
           {activeTab === 'inquiries' && <InquiriesTab />}
           {activeTab === 'applications' && <ApplicationsTab />}
-          {activeTab === 'cloudinary' && <CloudinaryTab />}
           {activeTab === 'settings' && <SettingsTab setActiveTab={setActiveTab} />}
         </main>
       </div>
