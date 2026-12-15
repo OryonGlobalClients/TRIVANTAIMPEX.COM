@@ -1,41 +1,17 @@
 import React, { useState } from 'react';
 import { useCompanyConfig } from '../../context/ConfigContext';
-import { MapPin, Target, Compass, Award, Plus, Trash2, Save, Check, X, CheckCircle2 } from 'lucide-react';
+import { MapPin, Plus, Trash2, Save, Check } from 'lucide-react';
 
 export const AboutPresenceTab = () => {
   const { config, updateConfig } = useCompanyConfig();
 
   const [formData, setFormData] = useState({
-    aboutHeadline: config.aboutHeadline || '',
-    aboutDescription: config.aboutDescription || '',
-    aboutExtended: config.aboutExtended || '',
-    managementExperience: config.managementExperience || '',
-    vision: config.vision || '',
-    mission: config.mission || '',
-    missionPoints: config.missionPoints ? [...config.missionPoints] : [],
     keyLocations: config.presence?.keyLocations ? JSON.parse(JSON.stringify(config.presence.keyLocations)) : []
   });
 
-  const [newMissionPoint, setNewMissionPoint] = useState('');
   const [newLocation, setNewLocation] = useState({ name: '', state: '', highlight: '', address: '' });
   const [showAddLocation, setShowAddLocation] = useState(false);
   const [savedMessage, setSavedMessage] = useState('');
-
-  const handleAddMissionPoint = () => {
-    if (!newMissionPoint.trim()) return;
-    setFormData(prev => ({
-      ...prev,
-      missionPoints: [...prev.missionPoints, newMissionPoint.trim()]
-    }));
-    setNewMissionPoint('');
-  };
-
-  const handleRemoveMissionPoint = (idx) => {
-    setFormData(prev => ({
-      ...prev,
-      missionPoints: prev.missionPoints.filter((_, i) => i !== idx)
-    }));
-  };
 
   const handleAddLocation = () => {
     if (!newLocation.name.trim()) return;
@@ -58,20 +34,13 @@ export const AboutPresenceTab = () => {
     e.preventDefault();
     const updated = {
       ...config,
-      aboutHeadline: formData.aboutHeadline,
-      aboutDescription: formData.aboutDescription,
-      aboutExtended: formData.aboutExtended,
-      managementExperience: formData.managementExperience,
-      vision: formData.vision,
-      mission: formData.mission,
-      missionPoints: formData.missionPoints,
       presence: {
         ...config.presence,
         keyLocations: formData.keyLocations
       }
     };
     updateConfig(updated);
-    setSavedMessage('About narrative, Vision/Mission, and Geographic Locations saved successfully!');
+    setSavedMessage('Geographic Locations saved successfully!');
     setTimeout(() => setSavedMessage(''), 4000);
   };
 
@@ -82,10 +51,10 @@ export const AboutPresenceTab = () => {
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
             <MapPin className="w-5 h-5 text-brand-cyan" />
-            <span>Company Story, Vision &amp; Geographic Footprint</span>
+            <span>Geographic Footprint &amp; Locations</span>
           </h2>
           <p className="text-xs text-brand-textMuted mt-1">
-            Edit the corporate narrative, 15+ years experience statement, vision, mission points, and key operating cities across India.
+            Manage key operating cities and regional presence across India.
           </p>
         </div>
 
@@ -104,148 +73,6 @@ export const AboutPresenceTab = () => {
           <span>{savedMessage}</span>
         </div>
       )}
-
-      {/* About Narrative Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#0A1E2E]/60 border border-brand-border/60 space-y-6">
-        <h3 className="text-sm font-bold text-white uppercase tracking-wider pb-3 border-b border-white/10 flex items-center gap-2">
-          <Award className="w-4 h-4 text-brand-cyan" />
-          <span>About Section Narrative</span>
-        </h3>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-              About Headline
-            </label>
-            <input
-              type="text"
-              value={formData.aboutHeadline}
-              onChange={(e) => setFormData({ ...formData, aboutHeadline: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-              Primary About Description
-            </label>
-            <textarea
-              rows={3}
-              value={formData.aboutDescription}
-              onChange={(e) => setFormData({ ...formData, aboutDescription: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none leading-relaxed"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-              Extended Company Story
-            </label>
-            <textarea
-              rows={3}
-              value={formData.aboutExtended}
-              onChange={(e) => setFormData({ ...formData, aboutExtended: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none leading-relaxed"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-              15+ Years Management Experience Statement
-            </label>
-            <textarea
-              rows={2}
-              value={formData.managementExperience}
-              onChange={(e) => setFormData({ ...formData, managementExperience: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none leading-relaxed"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Vision & Mission Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#0A1E2E]/60 border border-brand-border/60 space-y-6">
-        <h3 className="text-sm font-bold text-white uppercase tracking-wider pb-3 border-b border-white/10 flex items-center gap-2">
-          <Compass className="w-4 h-4 text-brand-cyan" />
-          <span>Vision &amp; Mission Mandates (PDF Page 3)</span>
-        </h3>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-              Corporate Vision Statement
-            </label>
-            <textarea
-              rows={2}
-              value={formData.vision}
-              onChange={(e) => setFormData({ ...formData, vision: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none leading-relaxed"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-1.5">
-              General Mission Statement
-            </label>
-            <textarea
-              rows={2}
-              value={formData.mission}
-              onChange={(e) => setFormData({ ...formData, mission: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs sm:text-sm focus:border-brand-cyan focus:outline-none leading-relaxed"
-            />
-          </div>
-
-          {/* Mission Bullet Points */}
-          <div>
-            <label className="block text-xs font-bold text-white/90 uppercase tracking-wider mb-2">
-              Specific Mission Pillars (Bullet Points)
-            </label>
-            <div className="space-y-2 mb-3">
-              {formData.missionPoints.map((pt, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#040E1B] border border-white/5 text-xs text-white"
-                >
-                  <div className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-brand-cyan flex-shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{pt}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveMissionPoint(idx)}
-                    className="text-white/40 hover:text-red-400 p-1 flex-shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={newMissionPoint}
-                onChange={(e) => setNewMissionPoint(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddMissionPoint();
-                  }
-                }}
-                placeholder="Add a new mission pillar..."
-                className="flex-1 px-3.5 py-2 rounded-xl bg-[#040E1B] border border-brand-border/70 text-white text-xs focus:border-brand-cyan focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleAddMissionPoint}
-                className="px-4 py-2 rounded-xl bg-brand-cyan/20 border border-brand-cyan/40 text-brand-cyan text-xs font-bold hover:bg-brand-cyan/30"
-              >
-                Add Pillar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Geographic Footprint Card */}
       <div className="p-6 sm:p-8 rounded-3xl bg-[#0A1E2E]/60 border border-brand-border/60 space-y-6">
