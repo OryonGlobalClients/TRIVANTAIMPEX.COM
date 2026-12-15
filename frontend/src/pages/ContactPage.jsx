@@ -52,14 +52,18 @@ export const ContactPage = () => {
                 Direct Operations Desk
               </p>
               <div className="space-y-1 text-xs">
-                <a href={`tel:${(contact.primaryPhone || '').replace(/\s+/g, '')}`} className="block text-white hover:text-brand-cyan font-semibold">
-                  {contact.primaryPhone}
-                </a>
-                {contact.secondaryPhone && (
-                  <a href={`tel:${contact.secondaryPhone.replace(/\s+/g, '')}`} className="block text-white hover:text-brand-cyan font-semibold">
-                    {contact.secondaryPhone}
+                {(contact.phoneDisplay
+                  ? contact.phoneDisplay.split('/').map((p) => p.trim()).filter(Boolean)
+                  : [contact.primaryPhone, contact.secondaryPhone].filter(Boolean)
+                ).map((phoneStr, idx) => (
+                  <a
+                    key={idx}
+                    href={`tel:${phoneStr.replace(/\s+/g, '')}`}
+                    className="block text-white hover:text-brand-cyan font-semibold"
+                  >
+                    {phoneStr}
                   </a>
-                )}
+                ))}
               </div>
             </div>
 
