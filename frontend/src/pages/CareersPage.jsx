@@ -2,9 +2,12 @@ import React from 'react';
 import { PageHeader } from '../components/PageHeader';
 import { CareersSection } from '../components/CareersSection';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { ShieldCheck, HeartHandshake, Award, TrendingUp, CheckCircle2, Phone, Mail, MapPin } from 'lucide-react';
 
 export const CareersPage = () => {
+  const { config } = useCompanyConfig();
+  const contact = config?.contact || COMPANY_CONFIG.contact;
   const employeePerks = [
     {
       icon: ShieldCheck,
@@ -145,7 +148,7 @@ export const CareersPage = () => {
 
             <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
               <a
-                href={`tel:${COMPANY_CONFIG.contact.primaryPhone.replace(/\s+/g, '')}`}
+                href={`tel:${(contact.primaryPhone || '').replace(/\s+/g, '')}`}
                 className="px-5 py-2.5 rounded-xl bg-brand-card hover:bg-brand-bgSecondary border border-brand-border hover:border-brand-cyan text-white text-xs font-bold transition-all flex items-center gap-2"
               >
                 <Phone className="w-4 h-4 text-brand-cyan" />
@@ -153,7 +156,7 @@ export const CareersPage = () => {
               </a>
 
               <a
-                href={`mailto:${COMPANY_CONFIG.contact.supportEmail}?subject=Job%20Application%20-%20Trivanta%20Impex`}
+                href={`mailto:${contact.supportEmail}?subject=Job%20Application%20-%20Trivanta%20Impex`}
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-electric to-brand-cyan text-white text-xs font-bold shadow-glow-sm hover:shadow-glow transition-all flex items-center gap-2"
               >
                 <Mail className="w-4 h-4" />

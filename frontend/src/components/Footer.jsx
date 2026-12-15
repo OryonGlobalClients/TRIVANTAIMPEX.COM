@@ -2,9 +2,13 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { ArrowUp, Phone, Mail, MapPin, Youtube, Facebook, Instagram, X, Lock } from 'lucide-react';
 
 export const Footer = () => {
+  const { config } = useCompanyConfig();
+  const contact = config?.contact || COMPANY_CONFIG.contact;
+  const social = contact?.socialLinks || COMPANY_CONFIG.contact.socialLinks;
   const [legalModal, setLegalModal] = useState(null);
 
   const scrollToTop = () => {
@@ -41,7 +45,7 @@ export const Footer = () => {
               {/* Social Media Links */}
               <div className="flex items-center gap-3 pt-2">
                 <a
-                  href={COMPANY_CONFIG.contact.socialLinks.youtube}
+                  href={social.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2.5 rounded-lg bg-brand-card hover:bg-brand-electric text-brand-textMuted hover:text-white border border-brand-border/50 hover:border-transparent transition-all"
@@ -50,7 +54,7 @@ export const Footer = () => {
                   <Youtube className="w-4 h-4" />
                 </a>
                 <a
-                  href={COMPANY_CONFIG.contact.socialLinks.facebook}
+                  href={social.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2.5 rounded-lg bg-brand-card hover:bg-brand-electric text-brand-textMuted hover:text-white border border-brand-border/50 hover:border-transparent transition-all"
@@ -59,7 +63,7 @@ export const Footer = () => {
                   <Facebook className="w-4 h-4" />
                 </a>
                 <a
-                  href={COMPANY_CONFIG.contact.socialLinks.instagram}
+                  href={social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2.5 rounded-lg bg-brand-card hover:bg-brand-electric text-brand-textMuted hover:text-white border border-brand-border/50 hover:border-transparent transition-all"
@@ -125,19 +129,19 @@ export const Footer = () => {
                 <div className="flex items-start gap-2.5">
                   <Phone className="w-4 h-4 text-brand-cyan flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-white">{COMPANY_CONFIG.contact.phoneDisplay}</p>
-                    <p className="text-brand-textMuted text-[11px]">{COMPANY_CONFIG.contact.workingHours}</p>
+                    <p className="font-semibold text-white">{contact.phoneDisplay}</p>
+                    <p className="text-brand-textMuted text-[11px]">{contact.workingHours}</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-2.5">
                   <Mail className="w-4 h-4 text-brand-cyan flex-shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
-                    <a href={`mailto:${COMPANY_CONFIG.contact.email}`} className="font-semibold text-white hover:text-brand-cyan block">
-                      {COMPANY_CONFIG.contact.email}
+                    <a href={`mailto:${contact.email}`} className="font-semibold text-white hover:text-brand-cyan block">
+                      {contact.email}
                     </a>
-                    <a href={`mailto:${COMPANY_CONFIG.contact.supportEmail}`} className="text-brand-textMuted hover:text-brand-cyan block text-[11px]">
-                      {COMPANY_CONFIG.contact.supportEmail}
+                    <a href={`mailto:${contact.supportEmail}`} className="text-brand-textMuted hover:text-brand-cyan block text-[11px]">
+                      {contact.supportEmail}
                     </a>
                   </div>
                 </div>
@@ -145,7 +149,7 @@ export const Footer = () => {
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-brand-cyan flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-white/90">{COMPANY_CONFIG.contact.headquarters}</p>
+                    <p className="text-white/90">{contact.headquarters}</p>
                   </div>
                 </div>
 

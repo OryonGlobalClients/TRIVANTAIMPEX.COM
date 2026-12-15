@@ -5,7 +5,8 @@ import { Shield, Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle2, AlertCirc
 import confetti from 'canvas-confetti';
 
 export const RequestQuoteSection = ({ preselectedService }) => {
-  const { addInquiry } = useCompanyConfig();
+  const { addInquiry, config } = useCompanyConfig();
+  const contact = config?.contact || COMPANY_CONFIG.contact;
   const [formData, setFormData] = useState({
     fullName: '',
     companyName: '',
@@ -147,13 +148,13 @@ export const RequestQuoteSection = ({ preselectedService }) => {
                       Direct Helplines
                     </span>
                     <a
-                      href={`tel:${COMPANY_CONFIG.contact.primaryPhone.replace(/\s+/g, '')}`}
+                      href={`tel:${(contact.primaryPhone || '').replace(/\s+/g, '')}`}
                       className="text-base font-bold text-white hover:text-brand-cyan transition-colors"
                     >
-                      {COMPANY_CONFIG.contact.phoneDisplay}
+                      {contact.phoneDisplay}
                     </a>
                     <span className="text-xs text-brand-cyan block mt-0.5 font-medium">
-                      {COMPANY_CONFIG.contact.workingHours}
+                      {contact.workingHours}
                     </span>
                   </div>
                 </div>
@@ -167,10 +168,10 @@ export const RequestQuoteSection = ({ preselectedService }) => {
                       Enquiries & Proposals
                     </span>
                     <a
-                      href={`mailto:${COMPANY_CONFIG.contact.email}`}
+                      href={`mailto:${contact.email}`}
                       className="text-base font-bold text-white hover:text-brand-cyan transition-colors"
                     >
-                      {COMPANY_CONFIG.contact.email}
+                      {contact.email}
                     </a>
                   </div>
                 </div>
@@ -184,10 +185,10 @@ export const RequestQuoteSection = ({ preselectedService }) => {
                       Corporate Address
                     </span>
                     <p className="text-sm font-medium text-white/90 leading-snug">
-                      {COMPANY_CONFIG.contact.headquarters}
+                      {contact.headquarters}
                     </p>
                     <p className="text-xs text-brand-textMuted mt-1">
-                      Regional: {COMPANY_CONFIG.contact.regionalOffice}
+                      Regional: {contact.regionalOffice}
                     </p>
                   </div>
                 </div>
@@ -201,7 +202,7 @@ export const RequestQuoteSection = ({ preselectedService }) => {
                       Administrative Hours
                     </span>
                     <p className="text-sm font-medium text-white/90">
-                      {COMPANY_CONFIG.contact.officeHours}
+                      {contact.officeHours}
                     </p>
                   </div>
                 </div>

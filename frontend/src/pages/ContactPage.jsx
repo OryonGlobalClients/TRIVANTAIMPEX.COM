@@ -2,9 +2,12 @@ import React from 'react';
 import { PageHeader } from '../components/PageHeader';
 import { RequestQuoteSection } from '../components/RequestQuoteSection';
 import { COMPANY_CONFIG } from '../config/company';
+import { useCompanyConfig } from '../context/ConfigContext';
 import { MapPin, Phone, Mail, Clock, Building, ShieldCheck } from 'lucide-react';
 
 export const ContactPage = () => {
+  const { config } = useCompanyConfig();
+  const contact = config?.contact || COMPANY_CONFIG.contact;
   return (
     <div className="min-h-screen bg-brand-bg text-white">
       {/* Page Header */}
@@ -33,7 +36,7 @@ export const ContactPage = () => {
                 Millenium City, Bhubaneswar
               </p>
               <p className="text-xs text-brand-textMuted leading-relaxed">
-                {COMPANY_CONFIG.contact.registeredOffice}
+                {contact.registeredOffice}
               </p>
             </div>
 
@@ -49,12 +52,14 @@ export const ContactPage = () => {
                 Direct Operations Desk
               </p>
               <div className="space-y-1 text-xs">
-                <a href={`tel:${COMPANY_CONFIG.contact.primaryPhone}`} className="block text-white hover:text-brand-cyan font-semibold">
-                  {COMPANY_CONFIG.contact.primaryPhone}
+                <a href={`tel:${(contact.primaryPhone || '').replace(/\s+/g, '')}`} className="block text-white hover:text-brand-cyan font-semibold">
+                  {contact.primaryPhone}
                 </a>
-                <a href={`tel:${COMPANY_CONFIG.contact.secondaryPhone}`} className="block text-white hover:text-brand-cyan font-semibold">
-                  {COMPANY_CONFIG.contact.secondaryPhone}
-                </a>
+                {contact.secondaryPhone && (
+                  <a href={`tel:${contact.secondaryPhone.replace(/\s+/g, '')}`} className="block text-white hover:text-brand-cyan font-semibold">
+                    {contact.secondaryPhone}
+                  </a>
+                )}
               </div>
             </div>
 
@@ -70,11 +75,11 @@ export const ContactPage = () => {
                 Inquiries &amp; Quotations
               </p>
               <div className="space-y-1 text-xs">
-                <a href={`mailto:${COMPANY_CONFIG.contact.email}`} className="block text-white hover:text-brand-cyan">
-                  {COMPANY_CONFIG.contact.email}
+                <a href={`mailto:${contact.email}`} className="block text-white hover:text-brand-cyan">
+                  {contact.email}
                 </a>
-                <a href={`mailto:${COMPANY_CONFIG.contact.supportEmail}`} className="block text-brand-textMuted hover:text-brand-cyan">
-                  {COMPANY_CONFIG.contact.supportEmail}
+                <a href={`mailto:${contact.supportEmail}`} className="block text-brand-textMuted hover:text-brand-cyan">
+                  {contact.supportEmail}
                 </a>
               </div>
             </div>
@@ -88,7 +93,7 @@ export const ContactPage = () => {
                 Coverage Territory
               </h3>
               <p className="text-xs font-semibold text-white mb-2">
-                {COMPANY_CONFIG.contact.regionalPresence}
+                {contact.regionalPresence}
               </p>
               <p className="text-xs text-brand-textMuted leading-relaxed">
                 Key nodes across Bhubaneswar, Cuttack, Sambalpur, Jharsuguda, Angul, Paradeep, Raipur, and major Indian cities.

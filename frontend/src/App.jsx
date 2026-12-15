@@ -60,10 +60,11 @@ function AppContent() {
     );
   }
 
-  // Dedicated number for floating Call and WhatsApp actions
-  const floatingPhone = '+91 8926279409';
-  const activeCleanPhone = '+918926279409';
-  const activeNumericPhone = '918926279409';
+  // Active phone number from live config (Company & Contact tab)
+  const floatingPhone = config?.contact?.primaryPhone || COMPANY_CONFIG.contact.primaryPhone;
+  const activeCleanPhone = floatingPhone.replace(/\s+/g, '');
+  const rawDigits = floatingPhone.replace(/\D/g, '');
+  const activeNumericPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
 
   return (
     <div className="min-h-screen bg-brand-bg text-white selection:bg-brand-electric selection:text-white relative flex flex-col justify-between">
