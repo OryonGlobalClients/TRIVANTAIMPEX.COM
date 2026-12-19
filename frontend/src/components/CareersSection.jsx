@@ -771,6 +771,149 @@ export const CareersSection = () => {
                   </div>
                 </div>
 
+                {/* Education Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Education Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Qualification <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="qualification"
+                        value={formData.qualification}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 10th / 12th / Graduate"
+                        className={inputClass(errors.qualification)}
+                      />
+                      {errors.qualification && <p className="text-red-400 text-xs mt-1.5">{errors.qualification}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Board / University <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="boardUniversity"
+                        value={formData.boardUniversity}
+                        onChange={handleInputChange}
+                        placeholder="e.g. BSE Odisha / CBSE"
+                        className={inputClass(errors.boardUniversity)}
+                      />
+                      {errors.boardUniversity && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.boardUniversity}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Year of Passing <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="yearOfPassing"
+                        maxLength={4}
+                        value={formData.yearOfPassing}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 2018"
+                        className={inputClass(errors.yearOfPassing)}
+                      />
+                      {errors.yearOfPassing && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.yearOfPassing}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        % / Grade <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="percentageOrGrade"
+                        value={formData.percentageOrGrade}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 68% / A"
+                        className={inputClass(errors.percentageOrGrade)}
+                      />
+                      {errors.percentageOrGrade && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.percentageOrGrade}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Experience Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Experience Details <span className="text-brand-textMuted text-[10px]">(Optional)</span>
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Organisation Name
+                      </label>
+                      <input
+                        type="text"
+                        name="experienceOrganisation"
+                        value={formData.experienceOrganisation}
+                        onChange={handleInputChange}
+                        placeholder="Previous company name"
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Designation
+                      </label>
+                      <input
+                        type="text"
+                        name="experienceDesignation"
+                        value={formData.experienceDesignation}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Security Guard"
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Joining Date
+                      </label>
+                      <input
+                        type="date"
+                        name="experienceJoiningDate"
+                        value={formData.experienceJoiningDate}
+                        onChange={handleInputChange}
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Exit Date
+                      </label>
+                      <input
+                        type="date"
+                        name="experienceExitDate"
+                        value={formData.experienceExitDate}
+                        onChange={handleInputChange}
+                        className={inputClass(false)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
                 {/* Physical & Medical Details */}
                 <div className="space-y-6">
                   <div className="border-b border-brand-border/60 pb-2">
@@ -992,149 +1135,6 @@ export const CareersSection = () => {
                       </div>
                     </div>
                   )}
-                </div>
-
-                {/* Education Details */}
-                <div className="space-y-6">
-                  <div className="border-b border-brand-border/60 pb-2">
-                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
-                      Education Details
-                    </h3>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Qualification <span className="text-brand-cyan">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="qualification"
-                        value={formData.qualification}
-                        onChange={handleInputChange}
-                        placeholder="e.g. 10th / 12th / Graduate"
-                        className={inputClass(errors.qualification)}
-                      />
-                      {errors.qualification && <p className="text-red-400 text-xs mt-1.5">{errors.qualification}</p>}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Board / University <span className="text-brand-cyan">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="boardUniversity"
-                        value={formData.boardUniversity}
-                        onChange={handleInputChange}
-                        placeholder="e.g. BSE Odisha / CBSE"
-                        className={inputClass(errors.boardUniversity)}
-                      />
-                      {errors.boardUniversity && (
-                        <p className="text-red-400 text-xs mt-1.5">{errors.boardUniversity}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Year of Passing <span className="text-brand-cyan">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="yearOfPassing"
-                        maxLength={4}
-                        value={formData.yearOfPassing}
-                        onChange={handleInputChange}
-                        placeholder="e.g. 2018"
-                        className={inputClass(errors.yearOfPassing)}
-                      />
-                      {errors.yearOfPassing && (
-                        <p className="text-red-400 text-xs mt-1.5">{errors.yearOfPassing}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        % / Grade <span className="text-brand-cyan">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="percentageOrGrade"
-                        value={formData.percentageOrGrade}
-                        onChange={handleInputChange}
-                        placeholder="e.g. 68% / A"
-                        className={inputClass(errors.percentageOrGrade)}
-                      />
-                      {errors.percentageOrGrade && (
-                        <p className="text-red-400 text-xs mt-1.5">{errors.percentageOrGrade}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Experience Details */}
-                <div className="space-y-6">
-                  <div className="border-b border-brand-border/60 pb-2">
-                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
-                      Experience Details <span className="text-brand-textMuted text-[10px]">(Optional)</span>
-                    </h3>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Organisation Name
-                      </label>
-                      <input
-                        type="text"
-                        name="experienceOrganisation"
-                        value={formData.experienceOrganisation}
-                        onChange={handleInputChange}
-                        placeholder="Previous company name"
-                        className={inputClass(false)}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Designation
-                      </label>
-                      <input
-                        type="text"
-                        name="experienceDesignation"
-                        value={formData.experienceDesignation}
-                        onChange={handleInputChange}
-                        placeholder="e.g. Security Guard"
-                        className={inputClass(false)}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Joining Date
-                      </label>
-                      <input
-                        type="date"
-                        name="experienceJoiningDate"
-                        value={formData.experienceJoiningDate}
-                        onChange={handleInputChange}
-                        className={inputClass(false)}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Exit Date
-                      </label>
-                      <input
-                        type="date"
-                        name="experienceExitDate"
-                        value={formData.experienceExitDate}
-                        onChange={handleInputChange}
-                        className={inputClass(false)}
-                      />
-                    </div>
-                  </div>
                 </div>
 
                 {/* Reference Details */}
