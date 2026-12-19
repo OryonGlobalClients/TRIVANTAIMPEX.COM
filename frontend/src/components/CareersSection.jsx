@@ -22,10 +22,24 @@ const INITIAL_FORM_DATA = {
   nomineeAddress: '',
   nomineeDob: '',
   phone: '',
+  emergencyContact: '',
   email: '',
   address: '',
+  qualification: '',
+  boardUniversity: '',
+  yearOfPassing: '',
+  percentageOrGrade: '',
   preferredPosition: 'Security Officer (Armed / Unarmed)',
   location: '',
+  gunLicenceNumber: '',
+  gunLicenceValidUpto: '',
+  experienceOrganisation: '',
+  experienceDesignation: '',
+  experienceJoiningDate: '',
+  experienceExitDate: '',
+  referenceName: '',
+  referenceContact: '',
+  termsAccepted: false,
   aadhaarNumber: '',
   panNumber: '',
   uanNumber: '',
@@ -304,8 +318,16 @@ export const CareersSection = () => {
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
   const handleInputChange = (e) => {
-    const { name } = e.target;
+    const { name, type, checked } = e.target;
     let { value } = e.target;
+
+    if (type === 'checkbox') {
+      setFormData((prev) => ({ ...prev, [name]: checked }));
+      if (errors[name]) {
+        setErrors((prev) => ({ ...prev, [name]: '' }));
+      }
+      return;
+    }
 
     if (name === 'panNumber' || name === 'ifscCode') {
       value = value.toUpperCase();
@@ -368,6 +390,12 @@ export const CareersSection = () => {
       newErrors.phone = 'Please enter a valid phone number';
     }
 
+    if (!formData.emergencyContact.trim()) {
+      newErrors.emergencyContact = 'Emergency contact number is required';
+    } else if (!/^[0-9+\-\s()]{7,15}$/.test(formData.emergencyContact)) {
+      newErrors.emergencyContact = 'Please enter a valid emergency contact number';
+    }
+
     if (!formData.email.trim()) {
       newErrors.email = 'Email address is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
@@ -375,6 +403,10 @@ export const CareersSection = () => {
     }
 
     if (!formData.address.trim()) newErrors.address = 'Address is required';
+    if (!formData.qualification.trim()) newErrors.qualification = 'Qualification is required';
+    if (!formData.boardUniversity.trim()) newErrors.boardUniversity = 'Board / University is required';
+    if (!formData.yearOfPassing.trim()) newErrors.yearOfPassing = 'Year of passing is required';
+    if (!formData.percentageOrGrade.trim()) newErrors.percentageOrGrade = '% / Grade is required';
     if (!formData.height.trim()) newErrors.height = 'Height is required';
     if (!formData.weight.trim()) newErrors.weight = 'Weight is required';
     if (!formData.chestSize.trim()) newErrors.chestSize = 'Chest size is required';
@@ -424,6 +456,9 @@ export const CareersSection = () => {
 
     if (!files.photo) newErrors.photo = 'Please upload or capture your passport size photo';
     if (!files.signature) newErrors.signature = 'Please upload or capture your signature';
+    if (!formData.termsAccepted) {
+      newErrors.termsAccepted = 'You must accept the contractual engagement terms & conditions';
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -671,7 +706,7 @@ export const CareersSection = () => {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     <div>
                       <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
                         Phone Number <span className="text-brand-cyan">*</span>
@@ -685,6 +720,23 @@ export const CareersSection = () => {
                         className={inputClass(errors.phone)}
                       />
                       {errors.phone && <p className="text-red-400 text-xs mt-1.5">{errors.phone}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Emergency Contact Number <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        name="emergencyContact"
+                        value={formData.emergencyContact}
+                        onChange={handleInputChange}
+                        placeholder="+91 98765 00000"
+                        className={inputClass(errors.emergencyContact)}
+                      />
+                      {errors.emergencyContact && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.emergencyContact}</p>
+                      )}
                     </div>
 
                     <div>
@@ -907,6 +959,221 @@ export const CareersSection = () => {
                       {errors.location && <p className="text-red-400 text-xs mt-1.5">{errors.location}</p>}
                     </div>
                   </div>
+
+                  {(formData.preferredPosition.toLowerCase().includes('armed') ||
+                    formData.preferredPosition === 'Security Officer' ||
+                    formData.preferredPosition === 'Personal Security Officer') && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-xl bg-brand-card/50 border border-brand-cyan/30">
+                      <div>
+                        <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                          Gun Licence Number <span className="text-brand-textMuted text-[10px]">(For Armed Guard)</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="gunLicenceNumber"
+                          value={formData.gunLicenceNumber}
+                          onChange={handleInputChange}
+                          placeholder="Enter Gun Licence Number (if applicable)"
+                          className={inputClass(errors.gunLicenceNumber)}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                          Valid Up-To <span className="text-brand-textMuted text-[10px]">(For Armed Guard)</span>
+                        </label>
+                        <input
+                          type="date"
+                          name="gunLicenceValidUpto"
+                          value={formData.gunLicenceValidUpto}
+                          onChange={handleInputChange}
+                          className={inputClass(errors.gunLicenceValidUpto)}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Education Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Education Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Qualification <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="qualification"
+                        value={formData.qualification}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 10th / 12th / Graduate"
+                        className={inputClass(errors.qualification)}
+                      />
+                      {errors.qualification && <p className="text-red-400 text-xs mt-1.5">{errors.qualification}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Board / University <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="boardUniversity"
+                        value={formData.boardUniversity}
+                        onChange={handleInputChange}
+                        placeholder="e.g. BSE Odisha / CBSE"
+                        className={inputClass(errors.boardUniversity)}
+                      />
+                      {errors.boardUniversity && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.boardUniversity}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Year of Passing <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="yearOfPassing"
+                        maxLength={4}
+                        value={formData.yearOfPassing}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 2018"
+                        className={inputClass(errors.yearOfPassing)}
+                      />
+                      {errors.yearOfPassing && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.yearOfPassing}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        % / Grade <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="percentageOrGrade"
+                        value={formData.percentageOrGrade}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 68% / A"
+                        className={inputClass(errors.percentageOrGrade)}
+                      />
+                      {errors.percentageOrGrade && (
+                        <p className="text-red-400 text-xs mt-1.5">{errors.percentageOrGrade}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Experience Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Experience Details <span className="text-brand-textMuted text-[10px]">(Optional)</span>
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Organisation Name
+                      </label>
+                      <input
+                        type="text"
+                        name="experienceOrganisation"
+                        value={formData.experienceOrganisation}
+                        onChange={handleInputChange}
+                        placeholder="Previous company name"
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Designation
+                      </label>
+                      <input
+                        type="text"
+                        name="experienceDesignation"
+                        value={formData.experienceDesignation}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Security Guard"
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Joining Date
+                      </label>
+                      <input
+                        type="date"
+                        name="experienceJoiningDate"
+                        value={formData.experienceJoiningDate}
+                        onChange={handleInputChange}
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Exit Date
+                      </label>
+                      <input
+                        type="date"
+                        name="experienceExitDate"
+                        value={formData.experienceExitDate}
+                        onChange={handleInputChange}
+                        className={inputClass(false)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Reference Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Reference Details <span className="text-brand-textMuted text-[10px]">(Optional)</span>
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Reference Name
+                      </label>
+                      <input
+                        type="text"
+                        name="referenceName"
+                        value={formData.referenceName}
+                        onChange={handleInputChange}
+                        placeholder="Name of reference person (if any)"
+                        className={inputClass(false)}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Reference Contact / Details
+                      </label>
+                      <input
+                        type="text"
+                        name="referenceContact"
+                        value={formData.referenceContact}
+                        onChange={handleInputChange}
+                        placeholder="Phone number or relation (if any)"
+                        className={inputClass(false)}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Section 3: KYC & Statutory Details */}
@@ -1096,6 +1363,32 @@ export const CareersSection = () => {
                       onRemove={() => setFiles((prev) => ({ ...prev, signature: null }))}
                     />
                   </div>
+                </div>
+
+                {/* Terms & Conditions Acceptance */}
+                <div className="p-4 sm:p-5 rounded-xl bg-brand-bgSecondary/70 border border-brand-border/70 space-y-3">
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="termsAccepted"
+                      checked={Boolean(formData.termsAccepted)}
+                      onChange={handleInputChange}
+                      className="mt-1 h-4 w-4 rounded border-brand-border bg-brand-bgSecondary text-brand-cyan focus:ring-brand-cyan flex-shrink-0 cursor-pointer"
+                    />
+                    <div className="text-xs text-white/90 leading-relaxed space-y-1">
+                      <p className="font-bold text-brand-cyan uppercase tracking-wider">
+                        Terms &amp; Conditions Acceptance <span className="text-brand-cyan">*</span>
+                      </p>
+                      <p>I clearly understand and accept that:</p>
+                      <p>1. I am being engaged strictly on a contractual basis under the TRIVANTA IMPEX.</p>
+                      <p>2. This engagement does not confer any right, lien, or claim for permanent employment or regularization with TRIVANTA IMPEX.</p>
+                      <p>3. Any false information, suppression of facts, or misconduct will result in immediate termination of my contractual engagement without notice.</p>
+                      <p>4. I agree to abide by all workplace rules, safety protocols, and PPE requirements during my duty hours, and I confirm that I have no pending criminal cases or convictions.</p>
+                    </div>
+                  </label>
+                  {errors.termsAccepted && (
+                    <p className="text-red-400 text-xs pl-7">{errors.termsAccepted}</p>
+                  )}
                 </div>
 
                 <div className="pt-2">

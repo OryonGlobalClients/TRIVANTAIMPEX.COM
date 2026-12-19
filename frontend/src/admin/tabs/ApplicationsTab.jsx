@@ -18,6 +18,7 @@ const buildExcelRows = (list) =>
     'Wife Name': a.wifeName || '',
     'Wife DOB': a.wifeDob || '',
     'Phone Number': String(a.phone || ''),
+    'Emergency Contact Number': String(a.emergencyContact || ''),
     'Email Address': a.email || '',
     'Residential Address': a.address || '',
     'Height': a.height || '',
@@ -30,6 +31,19 @@ const buildExcelRows = (list) =>
     'Nominee Address': a.nomineeAddress || '',
     'Preferred Position': a.preferredPosition || '',
     'Alloted Site Preference': a.location || '',
+    'Gun Licence Number': a.gunLicenceNumber || '',
+    'Gun Licence Valid Up-To': a.gunLicenceValidUpto || '',
+    'Qualification': a.qualification || '',
+    'Board / University': a.boardUniversity || '',
+    'Year of Passing': a.yearOfPassing || '',
+    '% / Grade': a.percentageOrGrade || '',
+    'Experience Organisation': a.experienceOrganisation || '',
+    'Experience Designation': a.experienceDesignation || '',
+    'Experience Joining Date': a.experienceJoiningDate || '',
+    'Experience Exit Date': a.experienceExitDate || '',
+    'Reference Name': a.referenceName || '',
+    'Reference Contact': a.referenceContact || '',
+    'T&C Accepted': a.termsAccepted ? 'Yes' : 'No',
     'Aadhaar Number': String(a.aadhaarNumber || ''),
     'PAN Number': a.panNumber || '',
     'UAN Number': String(a.uanNumber || ''),
@@ -145,6 +159,7 @@ const downloadSingleCandidatePDF = (app) => {
           ]
         : []),
       ['Phone Number', app.phone || '—'],
+      ['Emergency Contact Number', app.emergencyContact || '—'],
       ['Email Address', app.email || '—'],
       ['Residential Address', app.address || '—'],
       ['Height', app.height || '—'],
@@ -157,6 +172,19 @@ const downloadSingleCandidatePDF = (app) => {
       ['Nominee Address', app.nomineeAddress || '—'],
       ['Preferred Position', app.preferredPosition || '—'],
       ['Alloted Site Preference', app.location || '—'],
+      ['Gun Licence Number', app.gunLicenceNumber || '—'],
+      ['Gun Licence Valid Up-To', app.gunLicenceValidUpto || '—'],
+      ['Qualification', app.qualification || '—'],
+      ['Board / University', app.boardUniversity || '—'],
+      ['Year of Passing', app.yearOfPassing || '—'],
+      ['% / Grade', app.percentageOrGrade || '—'],
+      ['Experience Organisation', app.experienceOrganisation || '—'],
+      ['Experience Designation', app.experienceDesignation || '—'],
+      ['Experience Joining Date', app.experienceJoiningDate || '—'],
+      ['Experience Exit Date', app.experienceExitDate || '—'],
+      ['Reference Name', app.referenceName || '—'],
+      ['Reference Contact', app.referenceContact || '—'],
+      ['T&C Accepted', app.termsAccepted ? 'Yes' : 'No'],
       ['Aadhaar Number', app.aadhaarNumber || '—'],
       ['PAN Number', app.panNumber || '—'],
       ['UAN Number', app.uanNumber || '—'],
@@ -470,6 +498,7 @@ export const ApplicationsTab = () => {
               <div><span className="text-brand-textMuted">Father&apos;s Name:</span> <span className="text-white font-semibold">{selectedApp.fatherName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Mother&apos;s Name:</span> <span className="text-white font-semibold">{selectedApp.motherName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Phone:</span> <span className="text-white font-semibold">{selectedApp.phone || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Emergency Contact:</span> <span className="text-white font-semibold">{selectedApp.emergencyContact || '—'}</span></div>
               <div><span className="text-brand-textMuted">Email:</span> <span className="text-white font-semibold">{selectedApp.email || '—'}</span></div>
               <div className="sm:col-span-2"><span className="text-brand-textMuted">Address:</span> <span className="text-white font-semibold">{selectedApp.address || '—'}</span></div>
               <div><span className="text-brand-textMuted">Height:</span> <span className="text-white font-semibold">{selectedApp.height || '—'}</span></div>
@@ -488,6 +517,17 @@ export const ApplicationsTab = () => {
               <div><span className="text-brand-textMuted">Bank Name:</span> <span className="text-white font-semibold">{selectedApp.bankName || '—'}</span></div>
               <div><span className="text-brand-textMuted">Account Number:</span> <span className="text-white font-semibold">{selectedApp.accountNumber || '—'}</span></div>
               <div><span className="text-brand-textMuted">IFSC Code:</span> <span className="text-white font-semibold">{selectedApp.ifscCode || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Gun Licence No.:</span> <span className="text-white font-semibold">{selectedApp.gunLicenceNumber || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Valid Up-To:</span> <span className="text-white font-semibold">{selectedApp.gunLicenceValidUpto || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Qualification:</span> <span className="text-white font-semibold">{selectedApp.qualification || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Board / University:</span> <span className="text-white font-semibold">{selectedApp.boardUniversity || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Year of Passing:</span> <span className="text-white font-semibold">{selectedApp.yearOfPassing || '—'}</span></div>
+              <div><span className="text-brand-textMuted">% / Grade:</span> <span className="text-white font-semibold">{selectedApp.percentageOrGrade || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Prev. Organisation:</span> <span className="text-white font-semibold">{selectedApp.experienceOrganisation || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Designation:</span> <span className="text-white font-semibold">{selectedApp.experienceDesignation || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Joining / Exit Date:</span> <span className="text-white font-semibold">{[selectedApp.experienceJoiningDate, selectedApp.experienceExitDate].filter(Boolean).join(' to ') || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Reference:</span> <span className="text-white font-semibold">{[selectedApp.referenceName, selectedApp.referenceContact].filter(Boolean).join(' — ') || '—'}</span></div>
+              <div><span className="text-brand-textMuted">T&amp;C Accepted:</span> <span className="text-white font-semibold">{selectedApp.termsAccepted ? 'Yes' : 'No'}</span></div>
             </div>
 
             {(selectedApp.photoDataUrl || selectedApp.signatureDataUrl) && (
