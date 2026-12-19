@@ -20,8 +20,16 @@ const buildExcelRows = (list) =>
     'Phone Number': String(a.phone || ''),
     'Email Address': a.email || '',
     'Residential Address': a.address || '',
+    'Height': a.height || '',
+    'Weight': a.weight || '',
+    'Chest Size': a.chestSize || '',
+    'Blood Group': a.bloodGroup || '',
+    'Nominee Name': a.nomineeName || '',
+    'Nominee Relation': a.nomineeRelation || '',
+    'Nominee DOB': a.nomineeDob || '',
+    'Nominee Address': a.nomineeAddress || '',
     'Preferred Position': a.preferredPosition || '',
-    'Interested Location': a.location || '',
+    'Alloted Site Preference': a.location || '',
     'Aadhaar Number': String(a.aadhaarNumber || ''),
     'PAN Number': a.panNumber || '',
     'UAN Number': String(a.uanNumber || ''),
@@ -78,16 +86,17 @@ const downloadApplicationsPDF = (list) => {
     styles: { fontSize: 7, cellPadding: 2, overflow: 'linebreak' },
     headStyles: { fillColor: [10, 30, 46], textColor: [0, 212, 255], fontStyle: 'bold' },
     head: [[
-      'Name', 'DOB', 'Father / Mother', 'Gender / Marital / Wife', 'Phone / Email',
-      'Position & Location', 'Address', 'Aadhaar / PAN / UAN / ESIC', 'Bank Details', 'Status'
+      'Name', 'DOB', 'Father / Mother', 'Gender / Marital / Wife', 'Physical & Nominee', 'Phone / Email',
+      'Position & Alloted Site', 'Address', 'Aadhaar / PAN / UAN / ESIC', 'Bank Details', 'Status'
     ]],
     body: list.map((a) => [
       a.fullName || '—',
       a.dob || '—',
       `F: ${a.fatherName || '—'}\nM: ${a.motherName || '—'}`,
       `${a.gender || '—'}\n${a.maritalStatus || '—'}${a.maritalStatus === 'Married' ? `\nWife: ${a.wifeName || '—'} (${a.wifeDob || '—'})` : ''}`,
+      `H:${a.height || '—'} W:${a.weight || '—'} C:${a.chestSize || '—'} BG:${a.bloodGroup || '—'}\nNom: ${a.nomineeName || '—'} (${a.nomineeRelation || '—'})`,
       `${a.phone || '—'}\n${a.email || '—'}`,
-      `${a.preferredPosition || '—'}\nLoc: ${a.location || '—'}`,
+      `${a.preferredPosition || '—'}\nSite: ${a.location || '—'}`,
       a.address || '—',
       `Aadhaar: ${a.aadhaarNumber || '—'}\nPAN: ${a.panNumber || '—'}\nUAN: ${a.uanNumber || '—'}\nESIC: ${a.esicNumber || '—'}`,
       `${a.bankAccountHolderName || '—'}\n${a.bankName || '—'}\nA/C: ${a.accountNumber || '—'}\nIFSC: ${a.ifscCode || '—'}`,
@@ -138,8 +147,16 @@ const downloadSingleCandidatePDF = (app) => {
       ['Phone Number', app.phone || '—'],
       ['Email Address', app.email || '—'],
       ['Residential Address', app.address || '—'],
+      ['Height', app.height || '—'],
+      ['Weight', app.weight || '—'],
+      ['Chest Size', app.chestSize || '—'],
+      ['Blood Group', app.bloodGroup || '—'],
+      ['Nominee Name', app.nomineeName || '—'],
+      ['Nominee Relation', app.nomineeRelation || '—'],
+      ['Nominee Date of Birth', app.nomineeDob || '—'],
+      ['Nominee Address', app.nomineeAddress || '—'],
       ['Preferred Position', app.preferredPosition || '—'],
-      ['Interested Location', app.location || '—'],
+      ['Alloted Site Preference', app.location || '—'],
       ['Aadhaar Number', app.aadhaarNumber || '—'],
       ['PAN Number', app.panNumber || '—'],
       ['UAN Number', app.uanNumber || '—'],
@@ -285,7 +302,7 @@ export const ApplicationsTab = () => {
             <tr className="border-b border-white/10 bg-[#040E1B]/80 text-[11px] font-bold text-brand-textMuted uppercase tracking-wider">
               <th className="p-4">Candidate</th>
               <th className="p-4">Applied Position</th>
-              <th className="p-4">Interested Location</th>
+              <th className="p-4">Alloted Site Preference</th>
               <th className="p-4">KYC &amp; Bank</th>
               <th className="p-4">Status</th>
               <th className="p-4 text-right">Actions</th>
@@ -455,6 +472,14 @@ export const ApplicationsTab = () => {
               <div><span className="text-brand-textMuted">Phone:</span> <span className="text-white font-semibold">{selectedApp.phone || '—'}</span></div>
               <div><span className="text-brand-textMuted">Email:</span> <span className="text-white font-semibold">{selectedApp.email || '—'}</span></div>
               <div className="sm:col-span-2"><span className="text-brand-textMuted">Address:</span> <span className="text-white font-semibold">{selectedApp.address || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Height:</span> <span className="text-white font-semibold">{selectedApp.height || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Weight:</span> <span className="text-white font-semibold">{selectedApp.weight || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Chest Size:</span> <span className="text-white font-semibold">{selectedApp.chestSize || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Blood Group:</span> <span className="text-white font-semibold">{selectedApp.bloodGroup || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Nominee Name:</span> <span className="text-white font-semibold">{selectedApp.nomineeName || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Nominee Relation:</span> <span className="text-white font-semibold">{selectedApp.nomineeRelation || '—'}</span></div>
+              <div><span className="text-brand-textMuted">Nominee DOB:</span> <span className="text-white font-semibold">{selectedApp.nomineeDob || '—'}</span></div>
+              <div className="sm:col-span-2"><span className="text-brand-textMuted">Nominee Address:</span> <span className="text-white font-semibold">{selectedApp.nomineeAddress || '—'}</span></div>
               <div><span className="text-brand-textMuted">Aadhaar:</span> <span className="text-white font-semibold">{selectedApp.aadhaarNumber || '—'}</span></div>
               <div><span className="text-brand-textMuted">PAN:</span> <span className="text-white font-semibold">{selectedApp.panNumber || '—'}</span></div>
               <div><span className="text-brand-textMuted">UAN:</span> <span className="text-white font-semibold">{selectedApp.uanNumber || '—'}</span></div>

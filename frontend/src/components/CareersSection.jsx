@@ -13,6 +13,14 @@ const INITIAL_FORM_DATA = {
   maritalStatus: '',
   wifeName: '',
   wifeDob: '',
+  height: '',
+  weight: '',
+  chestSize: '',
+  bloodGroup: '',
+  nomineeName: '',
+  nomineeRelation: '',
+  nomineeAddress: '',
+  nomineeDob: '',
   phone: '',
   email: '',
   address: '',
@@ -367,7 +375,15 @@ export const CareersSection = () => {
     }
 
     if (!formData.address.trim()) newErrors.address = 'Address is required';
-    if (!formData.location.trim()) newErrors.location = 'Interested location is required';
+    if (!formData.height.trim()) newErrors.height = 'Height is required';
+    if (!formData.weight.trim()) newErrors.weight = 'Weight is required';
+    if (!formData.chestSize.trim()) newErrors.chestSize = 'Chest size is required';
+    if (!formData.bloodGroup) newErrors.bloodGroup = 'Blood group is required';
+    if (!formData.nomineeName.trim()) newErrors.nomineeName = 'Nominee name is required';
+    if (!formData.nomineeRelation.trim()) newErrors.nomineeRelation = 'Relation with candidate is required';
+    if (!formData.nomineeDob) newErrors.nomineeDob = 'Nominee date of birth is required';
+    if (!formData.nomineeAddress.trim()) newErrors.nomineeAddress = 'Nominee address is required';
+    if (!formData.location.trim()) newErrors.location = 'Alloted site preference is required';
 
     if (!formData.aadhaarNumber.trim()) {
       newErrors.aadhaarNumber = 'Aadhaar number is required';
@@ -703,11 +719,157 @@ export const CareersSection = () => {
                   </div>
                 </div>
 
+                {/* Physical & Medical Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Physical &amp; Medical Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Height <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="height"
+                        value={formData.height}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 5'8&quot; / 173 cm"
+                        className={inputClass(errors.height)}
+                      />
+                      {errors.height && <p className="text-red-400 text-xs mt-1.5">{errors.height}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Weight <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="weight"
+                        value={formData.weight}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 68 kg"
+                        className={inputClass(errors.weight)}
+                      />
+                      {errors.weight && <p className="text-red-400 text-xs mt-1.5">{errors.weight}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Chest Size <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="chestSize"
+                        value={formData.chestSize}
+                        onChange={handleInputChange}
+                        placeholder="e.g. 36 in / 91 cm"
+                        className={inputClass(errors.chestSize)}
+                      />
+                      {errors.chestSize && <p className="text-red-400 text-xs mt-1.5">{errors.chestSize}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Blood Group <span className="text-brand-cyan">*</span>
+                      </label>
+                      <select
+                        name="bloodGroup"
+                        value={formData.bloodGroup}
+                        onChange={handleInputChange}
+                        className={`${inputClass(errors.bloodGroup)} cursor-pointer`}
+                      >
+                        <option value="" className="bg-brand-bgSecondary text-brand-textMuted">Select Blood Group</option>
+                        {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
+                          <option key={bg} value={bg} className="bg-brand-bgSecondary text-white">
+                            {bg}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.bloodGroup && <p className="text-red-400 text-xs mt-1.5">{errors.bloodGroup}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Nominee Details */}
+                <div className="space-y-6">
+                  <div className="border-b border-brand-border/60 pb-2">
+                    <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
+                      Nominee Details
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Nominee Name <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="nomineeName"
+                        value={formData.nomineeName}
+                        onChange={handleInputChange}
+                        placeholder="Enter nominee full name"
+                        className={inputClass(errors.nomineeName)}
+                      />
+                      {errors.nomineeName && <p className="text-red-400 text-xs mt-1.5">{errors.nomineeName}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Relation with Candidate <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        name="nomineeRelation"
+                        value={formData.nomineeRelation}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Father / Mother / Spouse"
+                        className={inputClass(errors.nomineeRelation)}
+                      />
+                      {errors.nomineeRelation && <p className="text-red-400 text-xs mt-1.5">{errors.nomineeRelation}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                        Nominee Date of Birth <span className="text-brand-cyan">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        name="nomineeDob"
+                        value={formData.nomineeDob}
+                        onChange={handleInputChange}
+                        className={inputClass(errors.nomineeDob)}
+                      />
+                      {errors.nomineeDob && <p className="text-red-400 text-xs mt-1.5">{errors.nomineeDob}</p>}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
+                      Nominee Address <span className="text-brand-cyan">*</span>
+                    </label>
+                    <textarea
+                      name="nomineeAddress"
+                      rows={2}
+                      value={formData.nomineeAddress}
+                      onChange={handleInputChange}
+                      placeholder="Nominee's full residential address"
+                      className={inputClass(errors.nomineeAddress)}
+                    />
+                    {errors.nomineeAddress && <p className="text-red-400 text-xs mt-1.5">{errors.nomineeAddress}</p>}
+                  </div>
+                </div>
+
                 {/* Section 2: Position & Location */}
                 <div className="space-y-6">
                   <div className="border-b border-brand-border/60 pb-2">
                     <h3 className="text-sm font-bold text-brand-cyan uppercase tracking-widest">
-                      Position &amp; Location Preference
+                      Position &amp; Site Preference
                     </h3>
                   </div>
 
@@ -732,7 +894,7 @@ export const CareersSection = () => {
 
                     <div>
                       <label className="block text-xs font-bold text-white uppercase tracking-wider mb-2">
-                        Interested Location <span className="text-brand-cyan">*</span>
+                        Alloted Site Preference <span className="text-brand-cyan">*</span>
                       </label>
                       <input
                         type="text"
